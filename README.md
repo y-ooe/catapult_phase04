@@ -24,6 +24,11 @@ composer install --ignore-platform-reqs
 
 ---
 
-## 6.動作確認
+## 6.コンテナの立ち上げ
+./vendor/bin/sail up -d
+
+---
+
+## 7.動作確認
 Laravel http://localhost
 phpMyAdmin http://localhost:8080
