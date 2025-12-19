@@ -2,10 +2,13 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\LoginController;
+use App\Http\Controllers\RegisterController;
 
 Route::get('/', function () {
     return view('welcome');
 });
+
+Route::post('signup', [RegisterController::class, 'register'])->name('signup');
 
 // ログイン処理
 Route::post('/login', [LoginController::class, 'login'])->name('login');
