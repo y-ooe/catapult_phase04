@@ -18,8 +18,14 @@ Route::post('/login', [LoginController::class, 'login'])->name('login');
 // パスワードリセット（仮）
 Route::get('/password/reset', [LoginController::class, 'showLinkRequestForm'])->name('password.request');
 
-// ログイン後のダッシュボード
-Route::get('/repositories/dashboard', function () {
-    return view('repositories.dashboard');
-})->middleware('auth')->name('repositories.dashboard');
+// リポジトリ関連
+Route::middleware('auth')->group(function () {
 
+    Route::get('/repositories.dashboard', [RepositoryController::class, 'index'])->name('repositories.dashboard');
+
+    // 新規リポジトリ登録処理
+    Route::post('/repositories', [RepositoryController::class, 'store'])->name('repositories.store');
+
+    // リポジトリ詳細画面表示
+    Route::get('/repositories/{repository}', [RepositoryController::class, 'show'])->name('repositories.show');
+});
