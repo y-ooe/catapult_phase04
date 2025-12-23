@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\RegisterController;
 use App\Http\Controllers\RepositoryController;
+use App\Http\Controllers\ProfileController; 
 
 Route::get('/', function () {
     return view('welcome');
@@ -28,4 +29,7 @@ Route::middleware('auth')->group(function () {
 
     // リポジトリ詳細画面表示
     Route::get('/repositories/{repository}', [RepositoryController::class, 'show'])->name('repositories.show');
+
+    //プロフィール画面表示
+    Route::get('/profile', [ProfileController::class, 'show'])->name('profile.show');
 });
