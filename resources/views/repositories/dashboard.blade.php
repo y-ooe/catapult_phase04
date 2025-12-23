@@ -24,8 +24,8 @@
                             </svg>
                         </button>
                         <div id="userMenu" class="hidden absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg border border-slate-200 py-1 z-10">
-                            <a href="#" class="block px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">Profile Settings</a>
-                            </div>
+                            <a href="{{ route('profile.show') }}" class="block px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">Profile Settings</a>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -61,7 +61,9 @@
                         <tr class="hover:bg-slate-50">
                             <td class="px-6 py-4 whitespace-nowrap">
                                 <div class="text-sm font-medium text-slate-900">
-                                    {{ $repository->name ?? 'No Name' }}
+                                    <a href="{{ route('repositories.show', $repository) }}" class="hover:underline hover:text-blue-600">
+                                        {{ $repository->name ?? 'No Name' }}
+                                    </a>
                                 </div>
                             </td>
                             <td class="px-6 py-4 whitespace-nowrap">
