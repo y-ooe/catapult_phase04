@@ -32,4 +32,10 @@ Route::middleware('auth')->group(function () {
 
     //プロフィール画面表示
     Route::get('/profile', [ProfileController::class, 'show'])->name('profile.show');
+
+    // GitHub連携処理 
+    Route::post('/profile/github', [ProfileController::class, 'updateGithubToken'])->name('profile.github.store');
+
+    //GitHub連携解除処理
+    Route::delete('/profile/github', [ProfileController::class, 'destroyGithubToken'])->name('profile.github.destroy');
 });
