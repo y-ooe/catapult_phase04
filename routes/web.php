@@ -6,6 +6,7 @@ use App\Http\Controllers\RegisterController;
 use App\Http\Controllers\RepositoryController;
 use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\ProfileController; 
+use App\Http\Controllers\MethodologyController; // ← 追加
 
 Route::get('/', function () {
     return view('welcome');
@@ -29,7 +30,7 @@ Route::post('/password/email', [LoginController::class, 'sendResetLinkEmail'])->
 Route::get('/password/reset/{token}', [LoginController::class, 'showResetForm'])->name('password.reset');
 Route::post('/password/reset', [LoginController::class, 'reset'])->name('password.update');
 
-// リポジトリ関連
+// ログイン後の機能グループ
 Route::middleware('auth')->group(function () {
 
     Route::get('/repositories/dashboard', [RepositoryController::class, 'index'])
@@ -56,6 +57,15 @@ Route::middleware('auth')->group(function () {
     // GitHub連携処理 
     Route::post('/profile/github', [ProfileController::class, 'updateGithubToken'])->name('profile.github.store');
 
-    //GitHub連携解除処理
+    // GitHub連携解除処理
     Route::delete('/profile/github', [ProfileController::class, 'destroyGithubToken'])->name('profile.github.destroy');
+
+    // 1. 方法書作成の準備（PR選択画面）
+    Route::get('/repositories/{id}/methodologies/create', [MethodologyController::class, 'create'])->name('methodologies.create');
+
+    // 2. 方法書作成の実行（Gemini呼び出し）
+    Route::post('/methodologies', [MethodologyController::class, 'store'])->name('methodologies.store');
+
+    // 3. 作成された方法書の表示
+    Route::get('/methodologies/{id}', [MethodologyController::class, 'show'])->name('methodologies.show');
 });
