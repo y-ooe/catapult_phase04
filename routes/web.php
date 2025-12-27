@@ -45,6 +45,15 @@ Route::middleware('auth')->group(function () {
     // リポジトリ詳細画面表示
     Route::get('/repositories/{repository}', [RepositoryController::class, 'show'])->name('repositories.show');
 
+    //リポジトリ更新処理
+    Route::put('/repositories/{repository}', [RepositoryController::class, 'update'])->name('repositories.update');
+
+    // リポジトリ削除（リソースルートがあれば不要ですが、念のため記述）
+    Route::delete('/repositories/{repository}', [RepositoryController::class, 'destroy'])->name('repositories.destroy');
+
+    // リポジトリ復元（Undo機能用）
+    Route::post('/repositories/{id}/restore', [RepositoryController::class, 'restore'])->name('repositories.restore');
+    
     //プロフィール画面表示
     Route::get('/profile', [ProfileController::class, 'show'])->name('profile.show');
 

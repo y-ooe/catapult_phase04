@@ -25,7 +25,7 @@
                         </button>
                         <div id="userMenu" class="hidden absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg border border-slate-200 py-1 z-10">
                             <a href="{{ route('profile.show') }}" class="block px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">Profile Settings</a>
-                        </div>
+                            </div>
                     </div>
                 </div>
             </div>
@@ -128,6 +128,44 @@
             </form>
         </div>
     </div>
+
+    @if(session('deleted_repo_id'))
+    <div id="undo-toast" class="fixed bottom-5 left-1/2 transform -translate-x-1/2 bg-slate-900 text-white px-6 py-4 rounded-lg shadow-xl flex items-center gap-6 z-50 min-w-[320px] transition-all duration-500">
+        
+        <div class="flex-grow">
+            <p class="font-bold text-sm">{{ session('deleted_repo_name') }} が消去されました</p>
+        </div>
+
+        <form action="{{ route('repositories.restore', session('deleted_repo_id')) }}" method="POST" class="m-0">
+            @csrf
+            <button type="submit" class="bg-slate-700 hover:bg-slate-600 text-blue-300 px-3 py-1.5 rounded text-xs font-bold transition-colors border border-slate-600">
+                前の動作を取り消す
+            </button>
+        </form>
+
+        <button onclick="closeToast()" class="text-slate-400 hover:text-white p-1">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+            </svg>
+        </button>
+    </div>
+
+    <script>
+        // 10秒後に自動で消える
+        setTimeout(function() {
+            closeToast();
+        }, 5000);
+
+        function closeToast() {
+            const toast = document.getElementById('undo-toast');
+            if(toast) {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translate(-50%, 20px)';
+                setTimeout(() => toast.remove(), 500);
+            }
+        }
+    </script>
+    @endif
 
     <script>
         function toggleUserMenu() {
