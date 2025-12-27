@@ -5,6 +5,7 @@ use App\Http\Controllers\LoginController;
 use App\Http\Controllers\RegisterController;
 use App\Http\Controllers\RepositoryController;
 use Illuminate\Support\Facades\Auth;
+use App\Http\Controllers\ProfileController; 
 
 Route::get('/', function () {
     return view('welcome');
@@ -32,3 +33,24 @@ Route::post('/password/reset', [LoginController::class, 'reset'])->name('passwor
 Route::get('/repositories/dashboard', function () {
     return view('repositories.dashboard');
 })->middleware('auth')->name('repositories.dashboard');
+
+// リポジトリ関連
+Route::middleware('auth')->group(function () {
+
+    Route::get('/repositories.dashboard', [RepositoryController::class, 'index'])->name('repositories.dashboard');
+
+    // 新規リポジトリ登録処理
+    Route::post('/repositories', [RepositoryController::class, 'store'])->name('repositories.store');
+
+    // リポジトリ詳細画面表示
+    Route::get('/repositories/{repository}', [RepositoryController::class, 'show'])->name('repositories.show');
+
+    //プロフィール画面表示
+    Route::get('/profile', [ProfileController::class, 'show'])->name('profile.show');
+
+    // GitHub連携処理 
+    Route::post('/profile/github', [ProfileController::class, 'updateGithubToken'])->name('profile.github.store');
+
+    //GitHub連携解除処理
+    Route::delete('/profile/github', [ProfileController::class, 'destroyGithubToken'])->name('profile.github.destroy');
+});
