@@ -3,14 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Debug Manual Generator - Authentication</title>
+    <title>認証</title>
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-slate-50 min-h-screen flex items-center justify-center p-4">
     <div class="w-full max-w-md">
         <div class="text-center mb-8">
-            <h1 class="text-3xl font-bold text-slate-900">Debug Manual Generator</h1>
-            <p class="text-slate-600 mt-2">Automated debugging documentation for your PRs</p>
+            <h1 class="text-3xl font-bold text-slate-900">認証</h1>
+            <p class="text-slate-600 mt-2">デバックマニュアルジェネレーター</p>
         </div>
 
         <div class="bg-white rounded-lg shadow-sm border border-slate-200 p-6">
@@ -39,7 +39,7 @@
                     Sign In
                 </button>
                 <a href="{{ route('password.request') }}" class="text-sm text-right text-blue-600 hover:underline cursor-pointer mt-2" onclick="alert('パスワードをリセットしますか？')">
-                    Forgot your password?
+                    パスワードを忘れましたか？
                 </a>
             </form>
 
@@ -55,13 +55,13 @@
                     <input type="password" id="signup-password" name="password" class="w-full px-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="••••••••" required>
                 </div>
                 <button type="submit" class="w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 transition-colors font-medium">
-                    Create Account
+                    アカウント作成
                 </button>
             </form>
         </div>
 
-        <p class="text-center text-sm text-slate-600 mt-4">
-            By continuing, you agree to our Terms of Service and Privacy Policy.
+        <p class="text-center text-sm text-slate-600 mt-4 whitespace-nowrap">
+            続行することで、利用規約およびプライバシーポリシーに同意したものとみなされます。
         </p>
     </div>
 
