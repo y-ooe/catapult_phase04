@@ -41,7 +41,8 @@ class RepositoryController extends Controller
         $repository = Repository::create($validated);
 
         // 作成されたリポジトリの詳細画面へリダイレクト
-        return redirect()->route('repositories.show', $repository);
+        return redirect()->route('repositories.show', $repository)
+            ->with('created_repo_name', $repository->name ?? 'リポジトリ');
     }
 
     /**
@@ -65,7 +66,15 @@ class RepositoryController extends Controller
      */
     public function update(Request $request, Repository $repository)
     {
-        //
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+        ]);
+
+        // データの更新
+        $repository->update($validated);
+
+        // 詳細画面へリダイレクト
+        return redirect()->route('repositories.show', $repository);
     }
 
     /**
@@ -73,6 +82,26 @@ class RepositoryController extends Controller
      */
     public function destroy(Repository $repository)
     {
-        //
+        // 削除対象の名前とIDを一時保存（通知用）
+        $name = $repository->name;
+        $id = $repository->id;
+
+        // 論理削除実行
+        $repository->delete();
+
+        // ダッシュボードへリダイレクトし、フラッシュデータ（一時的なセッション）を渡す
+        return redirect()->route('repositories.dashboard')
+            ->with('deleted_repo_name', $name)
+            ->with('deleted_repo_id', $id);
+    }
+
+    //論理削除されたリポジトリを復元する
+    public function restore($id)
+    {
+        // ゴミ箱（withTrashed）も含めて検索し、復元
+        $repository = Repository::withTrashed()->findOrFail($id);
+        $repository->restore();
+
+        return redirect()->route('repositories.dashboard');
     }
 }
