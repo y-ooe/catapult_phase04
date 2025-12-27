@@ -18,7 +18,7 @@ class LoginController extends Controller
 
         if (Auth::attempt($credentials)) {
             $request->session()->regenerate();
-            return redirect()->route('repositories.dashboard');
+            return redirect()->route('repositories.login');
         }
 
         return back()->withErrors([
