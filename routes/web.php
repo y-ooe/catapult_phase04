@@ -29,17 +29,11 @@ Route::post('/password/email', [LoginController::class, 'sendResetLinkEmail'])->
 Route::get('/password/reset/{token}', [LoginController::class, 'showResetForm'])->name('password.reset');
 Route::post('/password/reset', [LoginController::class, 'reset'])->name('password.update');
 
-
-Route::get('/repositories/dashboard', function () {
-    return view('repositories.dashboard');
-})->middleware('auth')->name('repositories.login');
-
 // リポジトリ関連
 Route::middleware('auth')->group(function () {
 
     Route::get('/repositories/dashboard', [RepositoryController::class, 'index'])
-    ->middleware('auth')
-    ->name('repositories.dashboard');
+    ->middleware('auth')->name('repositories.dashboard');
 
     // 新規リポジトリ登録処理
     Route::post('/repositories', [RepositoryController::class, 'store'])->name('repositories.store');
