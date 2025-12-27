@@ -12,8 +12,10 @@ class RepositoryController extends Controller
      */
     public function index()
     {
-        //
-        return view('repositories.dashboard');
+        //データベースから登録されたリポジトリを取得
+        $repositories = Repository::orderBy('created_at', 'desc')->get();
+
+        return view('repositories.dashboard', compact('repositories'));
     }
 
     /**
@@ -29,7 +31,17 @@ class RepositoryController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        // 入力値のバリデーション
+        $validated = $request->validate([
+            'url' => 'required|url',
+            'name' => 'nullable|string|max:255',
+        ]);
+
+        // データの保存
+        $repository = Repository::create($validated);
+
+        // 作成されたリポジトリの詳細画面へリダイレクト
+        return redirect()->route('repositories.show', $repository);
     }
 
     /**
@@ -37,7 +49,7 @@ class RepositoryController extends Controller
      */
     public function show(Repository $repository)
     {
-        //
+        return view('repositories.show', compact('repository'));
     }
 
     /**

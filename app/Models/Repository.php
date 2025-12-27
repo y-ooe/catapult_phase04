@@ -9,4 +9,5 @@ class Repository extends Model
 {
     /** @use HasFactory<\Database\Factories\RepositoryFactory> */
     use HasFactory;
+    protected $fillable = ['name', 'url'];
 }
