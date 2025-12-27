@@ -49,7 +49,6 @@
 
         <div class="mb-6">
             <h2 class="text-2xl font-bold text-slate-900">プロフィール情報</h2>
-            <p class="text-slate-600 mt-1">プロフィール情報は以下の通りです。</p>
         </div>
 
         <div class="bg-white rounded-lg shadow-sm border border-slate-200 overflow-hidden">
