@@ -1,87 +1,51 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Services\AI;
 
-use Illuminate\Http\Request;
-use App\Models\Methodology; // 方法書モデル
-use App\Models\Repository;  // リポジトリモデル
-use App\Services\GithubAPIService;
-use App\Services\AI\Gemini;
-use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Http;
+use Exception;
 
-class MethodologyController extends Controller
+class Gemini
 {
-    protected $githubService;
-    protected $gemini;
+    private $apiKey;
 
-    // サービスを注入
-    public function __construct(GithubAPIService $githubService, Gemini $gemini)
+    public function __construct()
     {
-        $this->githubService = $githubService;
-        $this->gemini = $gemini;
+        // .env から APIキーを取得
+        $this->apiKey = env('GEMINI_API_KEY');
     }
 
     /**
-     * 方法書作成処理
+     * 差分データを受け取り、方法書を生成する
+     *
+     * @param string $diffData 差分データ
+     * @return string 生成された方法書
      */
-    public function store(Request $request)
+    public function generateMethodology(string $diffData): string
     {
-        // バリデーション
-        $request->validate([
-            'repository_id' => 'required|exists:repositories,id',
-            'pr_number' => 'required|integer',
+        // 修正後（リストにあった gemini-2.5-flash を指定）
+        $url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={$this->apiKey}";
+
+        // AIへの命令（プロンプト）
+        $prompt = "以下のGitの差分データを元に、開発者がどのような変更を行ったかを説明する「作業方法書」を作成してください。\n" .
+                  "マークダウン形式で見やすく記述してください。\n\n" .
+                  "## 差分データ\n" . $diffData;
+
+        $response = Http::post($url, [
+            'contents' => [
+                [
+                    'parts' => [
+                        ['text' => $prompt]
+                    ]
+                ]
+            ]
         ]);
 
-        $user = Auth::user();
-        $repo = Repository::findOrFail($request->repository_id);
-
-        // 1. GitHubトークンの確認（要件：トークン必須）
-        // ※Userモデルにgithub_tokenカラムがあると仮定
-        if (!$user->github_token) {
-            return redirect()->route('tokens.create')->with('error', 'GitHubトークンの登録が必要です。');
+        if ($response->failed()) {
+            throw new Exception("Gemini APIエラー: " . $response->body());
         }
 
-        try {
-            // 2. 方法書クラス（モデル）を新規作成
-            $methodology = new Methodology();
-            $methodology->repository_id = $repo->id;
-            $methodology->created_at = now();
-            $methodology->pr_number = $request->pr_number;
-            $methodology->save(); // 一旦保存してID確定
-
-            // 3. GitHubから差分データを取得
-            $diffData = $this->githubService->fetchDiff(
-                $repo->repository_url, 
-                $request->pr_number, 
-                $user->github_token
-            );
-            
-            // 差分データを保存
-            $methodology->diff_data = $diffData;
-            $methodology->save();
-
-            // 4. Geminiで方法書生成
-            $generatedText = $this->gemini->generateMethodology($diffData);
-
-            // 5. 生成結果を保存
-            $methodology->generated_text = $generatedText;
-            $methodology->save();
-
-            // 6. 画面に表示（完了画面へ）
-            return redirect()->route('methodologies.show', $methodology->id)
-                             ->with('success', '方法書を作成しました！');
-
-        } catch (\Exception $e) {
-            return back()->with('error', 'エラーが発生しました: ' . $e->getMessage());
-        }
-    }
-    
-    /**
-     * 作成結果表示画面
-     */
-    public function show($id)
-    {
-        $methodology = Methodology::findOrFail($id);
-        return view('methodologies.show', compact('methodology'));
+        // レスポンスからテキスト部分を取り出す
+        return $response->json('candidates.0.content.parts.0.text');
     }
 }

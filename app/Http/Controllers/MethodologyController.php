@@ -22,7 +22,31 @@ class MethodologyController extends Controller
     }
 
     /**
-     * 方法書作成処理
+     * 【追加】PR選択画面（方法書作成の準備）
+     */
+    public function create($repository_id)
+    {
+        $user = Auth::user();
+        $repo = Repository::findOrFail($repository_id);
+
+        // GitHubトークンの確認
+        // トークンがない場合はプロフィール編集画面（トークン登録場所）へ飛ばす想定
+        if (!$user->github_token) {
+             return redirect()->route('profile.show')->with('error', '先にGitHubトークンを登録してください。');
+        }
+
+        // PR一覧をGitHubから取得
+        // ※DBのカラム名は 'url' なので $repo->url を使用
+        $pullRequests = $this->githubService->fetchOpenPullRequests(
+            $repo->url, 
+            $user->github_token
+        );
+
+        return view('methodologies.create', compact('repo', 'pullRequests'));
+    }
+
+    /**
+     * 方法書作成処理（Gemini実行）
      */
     public function store(Request $request)
     {
@@ -35,23 +59,21 @@ class MethodologyController extends Controller
         $user = Auth::user();
         $repo = Repository::findOrFail($request->repository_id);
 
-        // 1. GitHubトークンの確認（要件：トークン必須）
-        // ※Userモデルにgithub_tokenカラムがあると仮定
         if (!$user->github_token) {
-            return redirect()->route('tokens.create')->with('error', 'GitHubトークンの登録が必要です。');
+            return redirect()->route('profile.show')->with('error', 'GitHubトークンの登録が必要です。');
         }
 
         try {
-            // 2. 方法書クラス（モデル）を新規作成
+            // 1. 方法書クラス（モデル）を新規作成
             $methodology = new Methodology();
             $methodology->repository_id = $repo->id;
             $methodology->created_at = now();
             $methodology->pr_number = $request->pr_number;
             $methodology->save(); // 一旦保存してID確定
 
-            // 3. GitHubから差分データを取得
+            // 2. GitHubから差分データを取得
             $diffData = $this->githubService->fetchDiff(
-                $repo->repository_url, 
+                $repo->url, 
                 $request->pr_number, 
                 $user->github_token
             );
@@ -60,14 +82,14 @@ class MethodologyController extends Controller
             $methodology->diff_data = $diffData;
             $methodology->save();
 
-            // 4. Geminiで方法書生成
+            // 3. Geminiで方法書生成
             $generatedText = $this->gemini->generateMethodology($diffData);
 
-            // 5. 生成結果を保存
+            // 4. 生成結果を保存
             $methodology->generated_text = $generatedText;
             $methodology->save();
 
-            // 6. 画面に表示（完了画面へ）
+            // 5. 画面に表示（完了画面へ）
             return redirect()->route('methodologies.show', $methodology->id)
                              ->with('success', '方法書を作成しました！');
 
