@@ -24,7 +24,7 @@
                             </svg>
                         </button>
                         <div id="userMenu" class="hidden absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg border border-slate-200 py-1 z-10">
-                            <a href="{{ route('profile.show') }}" class="block px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">Profile Settings</a>
+                            <a href="{{ route('profile.show') }}" class="block px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">プロフィール情報</a>
                             </div>
                     </div>
                 </div>
@@ -35,14 +35,14 @@
     <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div class="flex justify-between items-center mb-6">
             <div>
-                <h2 class="text-2xl font-bold text-slate-900">Your Repositories</h2>
+                <h2 class="text-2xl font-bold text-slate-900">リポジトリ一覧</h2>
                 <p class="text-slate-600 mt-1">Manage your connected GitHub repositories</p>
             </div>
             <button onclick="openModal()" class="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition-colors font-medium flex items-center gap-2">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
                 </svg>
-                Connect New Repository
+                リポジトリ新規登録
             </button>
         </div>
 
@@ -50,7 +50,7 @@
             <table class="min-w-full divide-y divide-slate-200">
                 <thead class="bg-slate-50">
                     <tr>
-                        <th class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Repository Name</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">リポジトリ名</th>
                         <th class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">URL</th>
                         <th class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Status</th>
                         <th class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Actions</th>
@@ -100,7 +100,7 @@
     <div id="addRepoModal" class="hidden fixed inset-0 bg-slate-900 bg-opacity-50 flex items-center justify-center p-4 z-50">
         <div class="bg-white rounded-lg shadow-xl max-w-md w-full p-6">
             <div class="flex justify-between items-center mb-4">
-                <h3 class="text-lg font-semibold text-slate-900">Connect New Repository</h3>
+                <h3 class="text-lg font-semibold text-slate-900">リポジトリ新規登録</h3>
                 <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
@@ -110,19 +110,19 @@
             <form action="{{ route('repositories.store') }}" method="POST" class="space-y-4">
                 @csrf
                 <div>
-                    <label for="repo-url" class="block text-sm font-medium text-slate-700 mb-1">Repository URL</label>
+                    <label for="repo-url" class="block text-sm font-medium text-slate-700 mb-1">リポジトリURL</label>
                     <input type="url" name="url" id="repo-url" class="w-full px-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="https://github.com/username/repo" required>
                 </div>
                 <div>
-                    <label for="repo-name" class="block text-sm font-medium text-slate-700 mb-1">Custom Name (Optional)</label>
+                    <label for="repo-name" class="block text-sm font-medium text-slate-700 mb-1">リポジトリ名</label>
                     <input type="text" name="name" id="repo-name" class="w-full px-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="My Project">
                 </div>
                 <div class="flex gap-3 pt-2">
                     <button type="button" onclick="closeModal()" class="flex-1 px-4 py-2 border border-slate-300 text-slate-700 rounded-md hover:bg-slate-50 transition-colors font-medium">
-                        Cancel
+                        キャンセル
                     </button>
                     <button type="submit" class="flex-1 bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition-colors font-medium">
-                        Save
+                        登録
                     </button>
                 </div>
             </form>
