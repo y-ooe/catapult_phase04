@@ -40,7 +40,7 @@ class ProfileController extends Controller
                 'github_username' => $githubUserName,
             ]);
 
-            return redirect()->route('profile.show')
+            return back()
                 ->with('success', 'GitHubアカウント(' . $githubUserName . ')を連携しました。');
         }
 
