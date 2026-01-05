@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ja">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Repository Details - Debug Manual Generator</title>
+    <title>リポジトリ詳細 - Debug Manual Generator</title>
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-slate-50 min-h-screen">
@@ -14,7 +14,22 @@
                     <a href="{{ route('repositories.dashboard') }}" class="text-xl font-bold text-slate-900 hover:text-slate-700">Debug Manual Generator</a>
                 </div>
                 <div class="flex items-center gap-4">
-                    <div class="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center text-white font-medium">U</div>
+                    {{-- 修正箇所: ユーザーメニュー（ドロップダウン）を追加 --}}
+                    <div class="relative">
+                        <button id="userMenuButton" class="flex items-center gap-2 text-sm text-slate-700 hover:text-slate-900" onclick="toggleUserMenu()">
+                            <div class="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center text-white font-medium">
+                                {{ substr(Auth::user()->name, 0, 1) }}
+                            </div>
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                            </svg>
+                        </button>
+                        {{-- ドロップダウンメニュー --}}
+                        <div id="userMenu" class="hidden absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg border border-slate-200 py-1 z-10">
+                            <a href="{{ route('repositories.dashboard') }}" class="block px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">ダッシュボード</a>
+                            <a href="{{ route('profile.show') }}" class="block px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">プロフィール情報</a>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -124,7 +139,7 @@
                     </svg>
                 </div>
                 
-                <h3 class="text-lg leading-6 font-bold text-gray-900">本当に削除しますか？</h3>
+                <h3 class="text-lg leading-6 font-bold text-gray-900">{{ $repository->name }} を削除しますか？</h3>
                 <div class="mt-2 py-2">
                     <p class="text-sm text-gray-500">
                         リポジトリを削除すると、作成した方法書も消去されます。
@@ -207,6 +222,23 @@
         function closeDeleteModal() {
             document.getElementById('delete-modal').classList.add('hidden');
         }
+
+        // 修正箇所: ユーザーメニューの制御を追加
+        function toggleUserMenu() {
+            const menu = document.getElementById('userMenu');
+            if (menu) {
+                menu.classList.toggle('hidden');
+            }
+        }
+
+        document.addEventListener('click', function(event) {
+            const menu = document.getElementById('userMenu');
+            const button = document.getElementById('userMenuButton');
+            
+            if (menu && button && !button.contains(event.target) && !menu.contains(event.target)) {
+                menu.classList.add('hidden');
+            }
+        });
     </script>
 </body>
 </html>
