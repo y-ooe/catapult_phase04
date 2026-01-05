@@ -9,10 +9,32 @@ use Illuminate\Support\Facades\Log;
 
 class RepositoryController extends Controller
 {
-    public function index()
+    /**
+     * Display a listing of the resource.
+     */
+    public function index(Request $request)
     {
-        $repositories = Repository::orderBy('created_at', 'desc')->get();
-        return view('repositories.dashboard', compact('repositories'));
+        /// ソートの基準を取得（デフォルトは登録日時の降順）
+        $sort = $request->input('sort', 'created_at');
+        $direction = $request->input('direction', 'desc');
+
+        // 許可するソートカラムを制限（セキュリティ対策）
+        $validSorts = ['name', 'created_at'];
+        $validDirections = ['asc', 'desc'];
+
+        if (!in_array($sort, $validSorts)) {
+            $sort = 'created_at';
+        }
+
+        if (!in_array($direction, $validDirections)) {
+            $direction = 'desc';
+        }
+
+        $repositories = Repository::orderBy($sort, $direction)
+                        ->orderBy('created_at', 'desc') 
+                        ->get();
+
+        return view('repositories.dashboard', compact('repositories', 'sort', 'direction'));
     }
 
     public function create()

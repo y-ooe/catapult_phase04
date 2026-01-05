@@ -25,8 +25,8 @@
                             </svg>
                         </button>
                         <div id="userMenu" class="hidden absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg border border-slate-200 py-1 z-10">
-                            <a href="{{ route('repositories.dashboard') }}" class="block px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 font-bold">ダッシュボード</a>
-                            <a href="{{ route('profile.show') }}" class="block px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">プロフィール情報</a>
+                            <a href="{{ route('repositories.dashboard') }}" class="block px-4 py-2 text-sm text-slate-700 ">リポジトリ一覧</a>
+                            <a href="{{ route('profile.show') }}" class="block px-4 py-2 text-sm text-blue-700 hover:bg-slate-50 font-bold">プロフィール情報</a>
                         </div>
                     </div>
                 </div>
@@ -34,7 +34,7 @@
         </div>
     </header>
 
-    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <main class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         
        
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
@@ -104,54 +104,87 @@
         @endif
 
         {{-- テーブルセクション --}}
-        <div class="bg-white rounded-lg shadow-sm border border-slate-200 overflow-hidden">
-            <table class="min-w-full divide-y divide-slate-200">
-                <thead class="bg-slate-50">
-                    <tr>
-                        <th class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">リポジトリ名</th>
-                        <th class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">URL</th>
-                        <th class="px-6 py-3 text-center text-xs font-medium text-slate-500 uppercase tracking-wider"></th>
-                    </tr>
-                </thead>
-                <tbody class="bg-white divide-y divide-slate-200">
-                    @forelse ($repositories as $repository)
-                        <tr>
-                            <td class="px-6 py-4 whitespace-nowrap">
-                                <div class="text-sm font-medium text-slate-900">
-                                    <a href="{{ route('repositories.show', $repository) }}" class="hover:underline hover:text-blue-600">
-                                        {{ $repository->name ?? 'No Name' }}
-                                    </a>
-                                </div>
-                            </td>
-                            <td class="px-6 py-4 whitespace-nowrap">
-                                <div class="text-sm text-slate-600">
-                                    <a href="{{ $repository->url }}" target="_blank" class="hover:underline text-blue-600">
-                                        {{ Str::limit($repository->url, 40) }}
-                                    </a>
-                                </div>
-                            </td>
-                            <td class="px-6 py-4 whitespace-nowrap text-sm text-center">
-                            
-                                <button type="button" 
-                                    class="text-red-600 hover:text-red-900 font-medium" 
-                                    data-url="{{ route('repositories.destroy', $repository) }}"
-                                    data-name="{{ $repository->name }}"
-                                    onclick="openDeleteModal(this)">
-                                    削除
-                                </button>
-                            </td>
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="3" class="px-6 py-12 text-center text-slate-500">
-                                <p class="text-lg mb-2">リポジトリが未登録です</p>
-                                <p class="text-sm">右上のボタンからリポジトリを登録してください</p>
-                            </td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
+       <div class="bg-white rounded-lg shadow-sm border border-slate-200 overflow-hidden">
+    <table class="min-w-full divide-y divide-slate-200">
+      <thead class="bg-slate-50">
+            <tr>
+                {{-- ▼▼▼ リポジトリ名 ▼▼▼ --}}
+                <th class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">
+                    <a href="{{ route('repositories.dashboard', ['sort' => 'name', 'direction' => ($sort == 'name' && $direction == 'asc') ? 'desc' : 'asc']) }}" 
+                       class="group flex items-center gap-1 cursor-pointer hover:text-blue-700 transition-colors select-none">
+                        リポジトリ名
+                        {{-- 
+                            修正点: 
+                            1. 色の分岐を削除し、基本を 'text-slate-400' に統一
+                            2. 'group-hover:text-blue-600' でホバー時のみ青くする
+                        --}}
+                        <span class="font-bold text-slate-400 group-hover:text-blue-600 transition-colors">
+                            {{ ($sort == 'name' && $direction == 'desc') ? '▼' : '▲' }}
+                        </span>
+                    </a>
+                </th>
+                
+                <th class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">URL</th>
+                
+                {{-- ▼▼▼ 登録日時 ▼▼▼ --}}
+                <th class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">
+                    <a href="{{ route('repositories.dashboard', ['sort' => 'created_at', 'direction' => ($sort == 'created_at' && $direction == 'desc') ? 'asc' : 'desc']) }}" 
+                       class="group flex items-center gap-1 cursor-pointer hover:text-blue-700 transition-colors select-none">
+                        登録日時
+                        {{-- 修正点: 同様に色指定を統一 --}}
+                        <span class="font-bold text-slate-400 group-hover:text-blue-600 transition-colors">
+                            {{ ($sort == 'created_at' && $direction == 'asc') ? '▲' : '▼' }}
+                        </span>
+                    </a>
+                </th>
+
+                <th class="px-6 py-3 text-center text-xs font-medium text-slate-500 uppercase tracking-wider"></th>
+            </tr>
+        </thead>
+        <tbody class="bg-white divide-y divide-slate-200">
+            @forelse ($repositories as $repository)
+                <tr>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="text-sm font-medium text-slate-900">
+                            <a href="{{ route('repositories.show', $repository) }}" class="hover:underline hover:text-blue-600">
+                                {{ $repository->name ?? 'No Name' }}
+                            </a>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="text-sm text-slate-600">
+                            <a href="{{ $repository->url }}" target="_blank" class="hover:underline text-blue-600">
+                                {{ Str::limit($repository->url, 40) }}
+                            </a>
+                        </div>
+                    </td>
+                    {{-- 登録日時の表示 --}}
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="text-sm text-slate-500">
+                            {{ $repository->created_at->format('Y/m/d H:i') }}
+                        </div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-center">
+                        <button type="button" 
+                            class="text-red-600 hover:text-red-900 font-medium" 
+                            data-url="{{ route('repositories.destroy', $repository) }}"
+                            data-name="{{ $repository->name }}"
+                            onclick="openDeleteModal(this)">
+                            削除
+                        </button>
+                    </td>
+                </tr>
+            @empty
+                <tr>
+                    <td colspan="4" class="px-6 py-12 text-center text-slate-500">
+                        <p class="text-lg mb-2">リポジトリが未登録です</p>
+                        <p class="text-sm">右上のボタンからリポジトリを登録してください</p>
+                    </td>
+                </tr>
+            @endforelse
+        </tbody>
+    </table>
+</div>
     </main>
 
     {{-- 新規登録モーダル (変更なし) --}}
