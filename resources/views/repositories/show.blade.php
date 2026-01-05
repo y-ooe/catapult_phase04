@@ -14,7 +14,6 @@
                     <a href="{{ route('repositories.dashboard') }}" class="text-xl font-bold text-slate-900 hover:text-slate-700">Debug Manual Generator</a>
                 </div>
                 <div class="flex items-center gap-4">
-                    {{-- 修正箇所: ユーザーメニュー（ドロップダウン）を追加 --}}
                     <div class="relative">
                         <button id="userMenuButton" class="flex items-center gap-2 text-sm text-slate-700 hover:text-slate-900" onclick="toggleUserMenu()">
                             <div class="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center text-white font-medium">
@@ -24,7 +23,6 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
                             </svg>
                         </button>
-                        {{-- ドロップダウンメニュー --}}
                         <div id="userMenu" class="hidden absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg border border-slate-200 py-1 z-10">
                             <a href="{{ route('repositories.dashboard') }}" class="block px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">ダッシュボード</a>
                             <a href="{{ route('profile.show') }}" class="block px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">プロフィール情報</a>
@@ -112,22 +110,48 @@
                 </button>
             </div>
                     
-                <div class="pt-6 border-t border-slate-200">
-                    <p class="mt-2 text-sm text-slate-500 text-center sm:text-left">
-                        このリポジトリの方法書を作成する場合は下のボタンを押してください。
-                    </p>
-                    <button class="w-full sm:w-auto bg-green-600 text-white px-6 py-3 rounded-md hover:bg-green-700 transition-colors font-bold text-lg shadow-sm flex items-center justify-center gap-2">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
-                        </svg>
-                        <a href="{{ route('methodologies.create', $repository->id) }}" class="bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded">
-                            方法書作成
-                        </a>
-                    </button>
-                    
-                </div>
+            <div class="pt-8 border-t border-slate-200 bg-slate-50 px-6 pb-8">
+                <h3 class="text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
+                    <svg class="w-5 h-5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path></svg>
+                    方法書を作成するPRを選択
+                </h3>
+
+                @if(isset($pullRequests) && count($pullRequests) > 0)
+                    <div class="grid gap-4">
+                        @foreach($pullRequests as $pr)
+                            <div class="bg-white border border-slate-200 p-4 rounded-lg flex flex-col sm:flex-row justify-between items-center hover:shadow-md transition-shadow">
+                                <div class="mb-4 sm:mb-0 w-full sm:w-auto">
+                                    <div class="flex items-center gap-2">
+                                        <span class="text-slate-500 font-mono text-xs">#{{ $pr['number'] }}</span>
+                                        <span class="bg-green-100 text-green-800 text-[10px] font-bold px-2 py-0.5 rounded uppercase tracking-wide">Open</span>
+                                    </div>
+                                    <div class="font-bold text-base mt-1 text-slate-800 line-clamp-1">{{ $pr['title'] }}</div>
+                                    <div class="text-slate-500 text-xs mt-1">
+                                        作成者: <span class="font-medium text-slate-700">{{ $pr['user']['login'] }}</span>
+                                    </div>
+                                </div>
+                                
+                                <form action="{{ route('methodologies.store') }}" method="POST" class="w-full sm:w-auto mt-3 sm:mt-0">
+                                    @csrf
+                                    <input type="hidden" name="repository_id" value="{{ $repository->id }}">
+                                    <input type="hidden" name="pr_number" value="{{ $pr['number'] }}">
+                                    
+                                    <button type="submit" class="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-5 rounded shadow-sm transition duration-150 ease-in-out text-sm flex items-center justify-center gap-2">
+                                        <span>作成</span>
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                                    </button>
+                                </form>
+                            </div>
+                        @endforeach
+                    </div>
+                @else
+                    <div class="text-center py-8 bg-white rounded-lg border border-dashed border-slate-300">
+                        <p class="text-slate-500 text-base font-medium">現在オープンなプルリクエストはありません</p>
+                        <p class="text-xs text-slate-400 mt-1">GitHub上でPRを作成してから再読み込みしてください</p>
+                    </div>
+                @endif
             </div>
-        </div>
+            </div>
     </main>
 
     <div id="delete-modal" class="hidden fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50 flex items-center justify-center">
@@ -178,7 +202,6 @@
     </div>
 
     <script>
-        // 3秒後に自動で消える
         setTimeout(function() {
             closeCreateToast();
         }, 3000);
@@ -195,7 +218,6 @@
     @endif
 
     <script>
-        // 名称変更フォームの切り替え
         function toggleNameEdit() {
             const displayArea = document.getElementById('name-display-area');
             const formArea = document.getElementById('name-edit-form');
@@ -215,7 +237,6 @@
             });
         @endif
 
-        // 削除モーダルの制御
         function openDeleteModal() {
             document.getElementById('delete-modal').classList.remove('hidden');
         }
@@ -223,7 +244,6 @@
             document.getElementById('delete-modal').classList.add('hidden');
         }
 
-        // 修正箇所: ユーザーメニューの制御を追加
         function toggleUserMenu() {
             const menu = document.getElementById('userMenu');
             if (menu) {
