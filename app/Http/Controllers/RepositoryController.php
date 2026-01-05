@@ -10,12 +10,29 @@ class RepositoryController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        //データベースから登録されたリポジトリを取得
-        $repositories = Repository::orderBy('created_at', 'desc')->get();
+        /// ソートの基準を取得（デフォルトは登録日時の降順）
+        $sort = $request->input('sort', 'created_at');
+        $direction = $request->input('direction', 'desc');
 
-        return view('repositories.dashboard', compact('repositories'));
+        // 許可するソートカラムを制限（セキュリティ対策）
+        $validSorts = ['name', 'created_at'];
+        $validDirections = ['asc', 'desc'];
+
+        if (!in_array($sort, $validSorts)) {
+            $sort = 'created_at';
+        }
+
+        if (!in_array($direction, $validDirections)) {
+            $direction = 'desc';
+        }
+
+        $repositories = Repository::orderBy($sort, $direction)
+                        ->orderBy('created_at', 'desc') 
+                        ->get();
+
+        return view('repositories.dashboard', compact('repositories', 'sort', 'direction'));
     }
 
     /**
