@@ -63,8 +63,12 @@ class RepositoryController extends Controller
             // GithubAPIServiceをインスタンス化
             $githubService = new GithubAPIService();
 
+            // ▼▼▼  ログインユーザーのDBからトークンを取得する ▼▼▼
+            /** @var \App\Models\User $user */
+            $user = Auth::user();
+
             // トークンを取得（なければ空文字）
-            $token = env('GITHUB_TOKEN', '');
+            $token = $user->github_token ?? env('GITHUB_TOKEN', '');
 
             // ▼▼▼ 余計なチェックを削除し、シンプルにAPIを呼ぶだけにしました ▼▼▼
             // 公開リポジトリならトークンなし(空文字)でも動く想定でそのまま渡します
