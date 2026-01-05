@@ -6,6 +6,7 @@ use App\Models\Repository;
 use Illuminate\Http\Request;
 use App\Services\GithubAPIService; 
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Auth;
 
 class RepositoryController extends Controller
 {
