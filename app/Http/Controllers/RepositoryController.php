@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Repository;
 use Illuminate\Http\Request;
+use App\Services\GithubAPIService; 
+use Illuminate\Support\Facades\Log;
 
 class RepositoryController extends Controller
 {
@@ -35,87 +37,78 @@ class RepositoryController extends Controller
         return view('repositories.dashboard', compact('repositories', 'sort', 'direction'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
     public function create()
     {
         //
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(Request $request)
     {
-        // 入力値のバリデーション
         $validated = $request->validate([
             'url' => 'required|url',
             'name' => 'nullable|string|max:255',
         ]);
 
-        // データの保存
         $repository = Repository::create($validated);
 
-        // 作成されたリポジトリの詳細画面へリダイレクト
         return redirect()->route('repositories.show', $repository)
             ->with('created_repo_name', $repository->name ?? 'リポジトリ');
     }
 
-    /**
-     * Display the specified resource.
-     */
     public function show(Repository $repository)
     {
-        return view('repositories.show', compact('repository'));
+        $pullRequests = [];
+        
+        try {
+            // GithubAPIServiceをインスタンス化
+            $githubService = new GithubAPIService();
+
+            // トークンを取得（なければ空文字）
+            $token = env('GITHUB_TOKEN', '');
+
+            // ▼▼▼ 余計なチェックを削除し、シンプルにAPIを呼ぶだけにしました ▼▼▼
+            // 公開リポジトリならトークンなし(空文字)でも動く想定でそのまま渡します
+            $pullRequests = $githubService->fetchOpenPullRequests($repository->url, $token);
+            // ▲▲▲ 修正ここまで ▲▲▲
+
+        } catch (\Exception $e) {
+            // エラー時はログだけ残して画面は表示する
+            Log::error("GitHub API Error: " . $e->getMessage());
+        }
+
+        return view('repositories.show', compact('repository', 'pullRequests'));
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
     public function edit(Repository $repository)
     {
         //
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
     public function update(Request $request, Repository $repository)
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255',
         ]);
 
-        // データの更新
         $repository->update($validated);
 
-        // 詳細画面へリダイレクト
         return redirect()->route('repositories.show', $repository);
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
     public function destroy(Repository $repository)
     {
-        // 削除対象の名前とIDを一時保存（通知用）
         $name = $repository->name;
         $id = $repository->id;
 
-        // 論理削除実行
         $repository->delete();
 
-        // ダッシュボードへリダイレクトし、フラッシュデータ（一時的なセッション）を渡す
         return redirect()->route('repositories.dashboard')
             ->with('deleted_repo_name', $name)
             ->with('deleted_repo_id', $id);
     }
 
-    //論理削除されたリポジトリを復元する
     public function restore($id)
     {
-        // ゴミ箱（withTrashed）も含めて検索し、復元
         $repository = Repository::withTrashed()->findOrFail($id);
         $repository->restore();
 
