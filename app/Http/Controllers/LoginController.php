@@ -30,7 +30,7 @@ class LoginController extends Controller
     {
         return view('password.email');
     }
-
+    
     public function sendResetLinkEmail(Request $request)
     {
         $request->validate(['email' => 'required|email']);
@@ -40,9 +40,10 @@ class LoginController extends Controller
         );
 
         return $status === Password::RESET_LINK_SENT
-                 ? back()->with(['status' => __($status)])
-                 : back()->withErrors(['email' => __($status)]);
+                    ? back()->with(['status' => __($status)])
+                    : back()->withErrors(['email' => __($status)]);
     }
+
 
     public function showResetForm($token)
     {
