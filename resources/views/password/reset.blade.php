@@ -39,10 +39,12 @@
             font-weight: 600;
         }
         input {
+            display: block;
             width: 100%;
             padding: 10px;
             border: 1px solid #d1d5db;
             border-radius: 6px;
+            box-sizing: border-box;
             margin-bottom: 16px;
             font-size: 14px;
         }
@@ -97,23 +99,4 @@
 </body>
 </html>
 
-
-
-<!--
-<form method="POST" action="{{ route('password.update') }}">
-    @csrf
-    <input type="hidden" name="token" value="{{ $token }}">
-
-    <label>Email</label>
-    <input type="email" name="email" required>
-
-    <label>New Password</label>
-    <input type="password" name="password" required>
-
-    <label>Confirm Password</label>
-    <input type="password" name="password_confirmation" required>
-
-    <button type="submit">Reset Password</button>
-</form>
--->
 
