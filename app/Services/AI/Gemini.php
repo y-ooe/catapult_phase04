@@ -5,7 +5,7 @@ namespace App\Services\AI;
 use Illuminate\Support\Facades\Http;
 use Exception;
 
-class Gemini
+class Gemini implements AIEngine
 {
     private $apiKey;
 
