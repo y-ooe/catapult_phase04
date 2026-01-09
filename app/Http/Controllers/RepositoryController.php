@@ -31,7 +31,8 @@ class RepositoryController extends Controller
             $direction = 'desc';
         }
 
-        $repositories = Repository::orderBy($sort, $direction)
+        $repositories = Repository::where('user_id', Auth::id())
+                        ->orderBy($sort, $direction)
                         ->orderBy('created_at', 'desc') 
                         ->get();
 
@@ -50,6 +51,7 @@ class RepositoryController extends Controller
             'name' => 'nullable|string|max:255',
         ]);
 
+        $validated['user_id'] = Auth::id();
         $repository = Repository::create($validated);
 
         return redirect()->route('repositories.show', $repository)
@@ -58,26 +60,23 @@ class RepositoryController extends Controller
 
     public function show(Repository $repository)
     {
+        if ($repository->user_id !== Auth::id()) {
+            abort(403);
+        }
+
         $pullRequests = [];
         
         try {
-            // GithubAPIServiceをインスタンス化
+        
             $githubService = new GithubAPIService();
-
-            // ▼▼▼  ログインユーザーのDBからトークンを取得する ▼▼▼
-            /** @var \App\Models\User $user */
             $user = Auth::user();
-
-            // トークンを取得（なければ空文字）
             $token = $user->github_token ?? env('GITHUB_TOKEN', '');
 
-            // ▼▼▼ 余計なチェックを削除し、シンプルにAPIを呼ぶだけにしました ▼▼▼
-            // 公開リポジトリならトークンなし(空文字)でも動く想定でそのまま渡します
             $pullRequests = $githubService->fetchOpenPullRequests($repository->url, $token);
             // ▲▲▲ 修正ここまで ▲▲▲
 
         } catch (\Exception $e) {
-            // エラー時はログだけ残して画面は表示する
+            
             Log::error("GitHub API Error: " . $e->getMessage());
         }
 
@@ -91,6 +90,7 @@ class RepositoryController extends Controller
 
     public function update(Request $request, Repository $repository)
     {
+        if ($repository->user_id !== Auth::id()) abort(403);
         $validated = $request->validate([
             'name' => 'required|string|max:255',
         ]);
@@ -102,6 +102,7 @@ class RepositoryController extends Controller
 
     public function destroy(Repository $repository)
     {
+        if ($repository->user_id !== Auth::id()) abort(403);
         $name = $repository->name;
         $id = $repository->id;
 
