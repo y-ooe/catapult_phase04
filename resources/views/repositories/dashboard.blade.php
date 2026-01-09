@@ -113,11 +113,6 @@
                     <a href="{{ route('repositories.dashboard', ['sort' => 'name', 'direction' => ($sort == 'name' && $direction == 'asc') ? 'desc' : 'asc']) }}" 
                        class="group flex items-center gap-1 cursor-pointer hover:text-blue-700 transition-colors select-none">
                         リポジトリ名
-                        {{-- 
-                            修正点: 
-                            1. 色の分岐を削除し、基本を 'text-slate-400' に統一
-                            2. 'group-hover:text-blue-600' でホバー時のみ青くする
-                        --}}
                         <span class="font-bold text-slate-400 group-hover:text-blue-600 transition-colors">
                             {{ ($sort == 'name' && $direction == 'desc') ? '▼' : '▲' }}
                         </span>
@@ -131,7 +126,6 @@
                     <a href="{{ route('repositories.dashboard', ['sort' => 'created_at', 'direction' => ($sort == 'created_at' && $direction == 'desc') ? 'asc' : 'desc']) }}" 
                        class="group flex items-center gap-1 cursor-pointer hover:text-blue-700 transition-colors select-none">
                         登録日時
-                        {{-- 修正点: 同様に色指定を統一 --}}
                         <span class="font-bold text-slate-400 group-hover:text-blue-600 transition-colors">
                             {{ ($sort == 'created_at' && $direction == 'asc') ? '▲' : '▼' }}
                         </span>
@@ -187,33 +181,53 @@
 </div>
     </main>
 
-    {{-- 新規登録モーダル (変更なし) --}}
-    <div id="addRepoModal" class="hidden fixed inset-0 bg-slate-900 bg-opacity-50 flex items-center justify-center p-4 z-50">
-        <div class="bg-white rounded-lg shadow-xl max-w-md w-full p-6">
-            <div class="flex justify-between items-center mb-4">
-                <h3 class="text-lg font-semibold text-slate-900">リポジトリ新規登録</h3>
-                <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600">
+    {{-- ▼▼▼ 新規登録モーダル (修正箇所) ▼▼▼ --}}
+    <div id="addRepoModal" class="hidden fixed inset-0 bg-slate-900 bg-opacity-60 flex items-center justify-center p-4 z-50 transition-opacity">
+        <div class="bg-white rounded-xl shadow-2xl max-w-lg w-full p-8 transform transition-all">
+            
+            {{-- ヘッダー: タイトル中央配置・大きく目立たせる --}}
+            <div class="relative mb-8 text-center">
+                <h3 class="text-2xl font-bold text-slate-800 tracking-wide">リポジトリ新規登録</h3>
+                <button onclick="closeModal()" class="absolute right-0 top-0 text-slate-400 hover:text-slate-600 transition-colors p-1">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
                     </svg>
                 </button>
             </div>
-            <form action="{{ route('repositories.store') }}" method="POST" class="space-y-4">
+
+            <form action="{{ route('repositories.store') }}" method="POST" class="space-y-8"> {{-- space-y-8 で間隔を大きく --}}
                 @csrf
+                
+                {{-- URL入力ブロック --}}
                 <div>
-                    <label for="repo-url" class="block text-sm font-medium text-slate-700 mb-1">リポジトリURL</label>
-                    <input type="url" name="url" id="repo-url" class="w-full px-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="https://github.com/username/repo" required>
+                    <div class="mb-3 p-4 bg-blue-50 rounded-lg border border-blue-100 text-sm leading-relaxed">
+                        <label for="repo-url" class="block text-base font-bold text-slate-700 mb-2">リポジトリURL</label>
+                        <p class="text-red-700 text-xs">
+                            <span class="font-bold">補足:</span> クローン用URL（.git付き）ではなく、ブラウザのURLを使用してください。
+                        </p>
+                    
+
+                    <input type="url" name="url" id="repo-url" 
+                        class="w-full px-4 py-3 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent placeholder-slate-400 text-slate-800" 
+                        placeholder="https://github.com/username/repository" required>
+                
+
+                {{-- 名前入力ブロック --}}
+                <br><br> 
+                    <label for="repo-name" class="block text-base font-bold text-slate-700 mb-2">リポジトリ名</label>
+                    <input type="text" name="name" id="repo-name" 
+                        class="w-full px-4 py-3 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent placeholder-slate-400 text-slate-800" 
+                        placeholder="My Project">
+                        </div>
                 </div>
-                <div>
-                    <label for="repo-name" class="block text-sm font-medium text-slate-700 mb-1">リポジトリ名</label>
-                    <input type="text" name="name" id="repo-name" class="w-full px-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="My Project">
-                </div>
-                <div class="flex gap-3 pt-2">
-                    <button type="button" onclick="closeModal()" class="flex-1 px-4 py-2 border border-slate-300 text-slate-700 rounded-md hover:bg-slate-50 transition-colors font-medium">
+
+                {{-- ボタン --}}
+                <div class="flex gap-4 pt-4">
+                    <button type="button" onclick="closeModal()" class="flex-1 px-4 py-3 border border-slate-300 text-slate-700 rounded-lg hover:bg-slate-50 transition-colors font-bold">
                         キャンセル
                     </button>
-                    <button type="submit" class="flex-1 bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition-colors font-medium">
-                        登録
+                    <button type="submit" class="flex-1 bg-blue-600 text-white px-4 py-3 rounded-lg hover:bg-blue-700 transition-colors font-bold shadow-md">
+                        登録する
                     </button>
                 </div>
             </form>
@@ -240,6 +254,12 @@
                 </div>
                 
                 <div class="flex gap-4 mt-6 justify-center">
+                    {{-- 1. いいえ（キャンセル）ボタン --}}
+                    <button onclick="closeDeleteModal()" class="bg-gray-100 hover:bg-gray-200 text-gray-800 font-bold py-2 px-6 rounded-lg text-center leading-tight shadow-sm transition-colors border border-gray-300">
+                        いいえ<br><span class="text-xs font-normal opacity-80">消しません</span>
+                    </button>
+
+                    {{-- 2. はい（削除実行）ボタン --}}
                     <form id="delete-form" action="" method="POST">
                         @csrf
                         @method('DELETE')
@@ -247,16 +267,11 @@
                             はい<br><span class="text-xs font-normal opacity-80">消します</span>
                         </button>
                     </form>
-
-                    <button onclick="closeDeleteModal()" class="bg-gray-100 hover:bg-gray-200 text-gray-800 font-bold py-2 px-6 rounded-lg text-center leading-tight shadow-sm transition-colors border border-gray-300">
-                        いいえ<br><span class="text-xs font-normal opacity-80">消しません</span>
-                    </button>
                 </div>
             </div>
         </div>
     </div>
 
-    {{-- (トースト通知部分は変更なしのため省略) --}}
     @if(session('success'))
     <div id="success-toast" class="fixed bottom-5 left-1/2 transform -translate-x-1/2 bg-slate-900 text-white px-6 py-4 rounded-lg shadow-xl flex items-center gap-6 z-50 min-w-[320px] transition-all duration-500">
         <div class="flex-grow flex items-center gap-3">
@@ -334,7 +349,6 @@
             }
         }
 
-        // 修正箇所: ボタン要素を受け取って、URLと名前をセットする形に変更
         function openDeleteModal(button) {
             const form = document.getElementById('delete-form');
             const title = document.getElementById('delete-modal-title');
