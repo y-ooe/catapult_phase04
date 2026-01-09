@@ -12,13 +12,13 @@ use Illuminate\Support\Facades\Auth;
 class MethodologyController extends Controller
 {
     protected $githubService;
-    protected $aiengine;
+    protected $aiEngine;
 
     // サービスを注入
     public function __construct(GithubAPIService $githubService, AIEngine $aiEngine)
     {
         $this->githubService = $githubService;
-        $this->aiengine = $aiEngine;
+        $this->aiEngine = $aiEngine;
     }
 
     /**

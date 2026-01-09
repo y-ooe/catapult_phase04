@@ -82,9 +82,7 @@
             </div>
             
             <div class="bg-slate-50 px-6 py-4 border-t border-slate-200 flex justify-end gap-3">
-                 <button onclick="alert('Slack共有機能は開発中です')" class="text-slate-600 hover:text-slate-900 font-medium text-sm px-4 py-2">
-                    Slackで共有
-                </button>
+                 
                 <a href="{{ route('repositories.show', $methodology->repository_id) }}" class="bg-slate-900 text-white px-4 py-2 rounded-md hover:bg-slate-800 transition-colors font-medium text-sm">
                     完了
                 </a>
