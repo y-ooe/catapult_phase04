@@ -32,7 +32,7 @@ class GithubAPIService
         $path = parse_url($repoUrl, PHP_URL_PATH);
         $repoPath = trim($path, '/');
 
-        $url = "https://api.github.com/repos/{$repoPath}/pulls?state=open";
+        $url = "https://api.github.com/repos/{$repoPath}/pulls?state=all";
 
         // ▼▼▼ ここが修正ポイント ▼▼▼
         // トークンがある時だけヘッダーを作る（空の場合は認証なしでアクセスする）
