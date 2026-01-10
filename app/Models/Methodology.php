@@ -13,6 +13,9 @@ class Methodology extends Model
     protected $fillable = [
         'repository_id',
         'pr_number',
+        'pr_title',       
+        'base_branch',   
+        'compare_branch', 
         'diff_data',
         'generated_text',
     ];
