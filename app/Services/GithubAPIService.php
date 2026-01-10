@@ -54,6 +54,30 @@ class GithubAPIService
         return $response->json();
     }
 
+    public function fetchPullRequestDetails(string $repoUrl, int $prNumber, string $token): array
+    {
+        $path = parse_url($repoUrl, PHP_URL_PATH);
+        $repoPath = trim($path, '/');
+
+        $url = "https://api.github.com/repos/{$repoPath}/pulls/{$prNumber}";
+
+        $headers = [
+            'Accept' => 'application/vnd.github.v3+json',
+        ];
+
+        if (!empty($token)) {
+            $headers['Authorization'] = 'token ' . $token;
+        }
+
+        $response = Http::withHeaders($headers)->get($url);
+
+        if ($response->failed()) {
+            throw new Exception("GitHubからのPR情報取得に失敗しました: " . $response->status());
+        }
+
+        return $response->json();
+    }
+
     /**
      * 指定されたPRの差分データ（Diff）を取得する
      */
