@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Method Manual - Debug Manual Generator</title>
+    <title>PR#{{ $methodology->pr_number }} {{ $prInfo['title'] }} の方法書 - Debug Manual Generator</title>
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-slate-50 min-h-screen">
@@ -28,6 +28,10 @@
                         <div id="userMenu" class="hidden absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg border border-slate-200 py-1 z-10">
                             <a href="{{ route('repositories.dashboard') }}" class="block px-4 py-2 text-sm text-blue-700 hover:bg-slate-50 font-bold">リポジトリ一覧</a>
                             <a href="{{ route('profile.show') }}" class="block px-4 py-2 text-sm text-blue-700 hover:bg-slate-50 font-bold">プロフィール情報</a>
+                            <div class="border-t border-slate-200 my-1"></div>
+                            <button type="button" onclick="openLogoutModal()" class="block w-full text-left px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 hover:text-slate-900">
+                                ログアウト
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -54,8 +58,43 @@
             </a>
             <div class="flex items-center justify-between mt-2">
                 <div>
-                    <h2 class="text-2xl font-bold text-slate-900">生成された方法書</h2>
-                    <p class="text-slate-600 mt-1">PR #{{ $methodology->pr_number }} の変更内容に基づく手順書です。</p>
+                    @if(isset($prInfo))
+                        <h2 class="text-2xl font-bold text-slate-900">
+                            PR#{{ $methodology->pr_number }} {{ $prInfo['title'] }} の方法書
+                        </h2>
+                        
+                        {{-- ▼▼▼ 修正: ステータスバッジをここに移動し、ブランチ情報の左に配置 ▼▼▼ --}}
+                        <div class="flex items-center gap-3 mt-1">
+                            @if ($prInfo['state'] === 'open')
+                                <span class="bg-green-100 text-green-800 text-[10px] font-bold px-2 py-0.5 rounded uppercase tracking-wide">
+                                    Open
+                                </span>
+                            @else
+                                <span class="bg-red-100 text-red-800 text-[10px] font-bold px-2 py-0.5 rounded uppercase tracking-wide">
+                                    Closed
+                                </span>
+                            @endif
+
+                            {{-- ブランチ情報 --}}
+                            <div class="text-slate-500 text-xs flex items-center gap-1 font-mono">
+                                <span class="bg-slate-100 px-1.5 py-0.5 rounded text-slate-600">{{ $prInfo['base']['ref'] }}</span>
+                                <svg class="w-3 h-3 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                                </svg>
+                                <span class="bg-slate-100 px-1.5 py-0.5 rounded text-slate-600">{{ $prInfo['head']['ref'] }}</span>
+                            </div>
+                        </div>
+                        {{-- ▲▲▲ ここまで ▲▲▲ --}}
+
+                    @else
+                        {{-- 取得失敗時 --}}
+                        <h2 class="text-2xl font-bold text-slate-900">
+                            PR#{{ $methodology->pr_number }} の方法書
+                        </h2>
+                        <p class="text-slate-500 mt-1 text-sm">
+                            (GitHubからPR情報を取得できませんでした)
+                        </p>
+                    @endif
                 </div>
                 <div class="text-right">
                     <span class="text-sm text-slate-500">作成日: {{ $methodology->created_at->format('Y/m/d H:i') }}</span>
@@ -89,11 +128,48 @@
             </div>
         </div>
     </main>
+    
+    {{-- ログアウト確認モーダル --}}
+    <div id="logout-modal" class="hidden fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50 flex items-center justify-center">
+        <div class="relative p-8 border w-96 shadow-xl rounded-lg bg-white">
+            <div class="text-center">
+                <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-slate-100 mb-4">
+                    <svg class="h-6 w-6 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path>
+                    </svg>
+                </div>
+                
+                <h3 class="text-lg leading-6 font-bold text-gray-900">ログアウトしますか？</h3>
+                
+                <div class="flex gap-4 mt-6 justify-center">
+                    <button onclick="closeLogoutModal()" class="bg-gray-100 hover:bg-gray-200 text-gray-800 font-bold py-2 px-6 rounded-lg text-center leading-tight shadow-sm transition-colors border border-gray-300">
+                        いいえ
+                    </button>
+
+                    <form action="/logout" method="POST">
+                        @csrf
+                        <button type="submit" class="bg-slate-800 hover:bg-slate-900 text-white font-bold py-2 px-6 rounded-lg text-center leading-tight shadow-sm transition-colors">
+                            はい
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <script>
         function toggleUserMenu() {
             const menu = document.getElementById('userMenu');
             menu.classList.toggle('hidden');
+        }
+
+        function openLogoutModal() {
+            document.getElementById('logout-modal').classList.remove('hidden');
+            document.getElementById('userMenu').classList.add('hidden');
+        }
+
+        function closeLogoutModal() {
+            document.getElementById('logout-modal').classList.add('hidden');
         }
 
         document.addEventListener('click', function(event) {

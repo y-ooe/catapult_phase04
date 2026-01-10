@@ -20,6 +20,11 @@ return new class extends Migration
             // PR番号
             $table->integer('pr_number');
             
+            // PR情報
+            $table->string('pr_title')->nullable();       // PRのタイトル（コメント）
+            $table->string('base_branch')->nullable();    // マージ先ブランチ
+            $table->string('compare_branch')->nullable(); // 作業ブランチ
+
             // Gitの差分データ（文字数が多くなるので longText）
             $table->longText('diff_data')->nullable();
             
