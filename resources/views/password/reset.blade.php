@@ -80,9 +80,7 @@
             @csrf
 
             <input type="hidden" name="token" value="{{ $token }}">
-
-            <label>Email</label>
-            <input type="email" name="email" required>
+            <input type="hidden" name="email" value="{{ $email }}">
 
             <label>New Password</label>
             <input type="password" name="password" required>
@@ -98,5 +96,3 @@
 
 </body>
 </html>
-
-
