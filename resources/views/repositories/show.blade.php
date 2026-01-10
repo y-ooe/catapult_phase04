@@ -111,19 +111,39 @@
             </div>
                     
             <div class="pt-8 border-t border-slate-200 bg-slate-50 px-6 pb-8">
-                <h3 class="text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
-                    <svg class="w-5 h-5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path></svg>
-                    方法書を作成するPRを選択
-                </h3>
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                        <svg class="w-5 h-5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path></svg>
+                        方法書を作成するPRを選択
+                    </h3>
 
+                    <div class="relative">
+                        <select id="pr-filter" onchange="filterPullRequests()" class="block w-full rounded-md border-slate-300 py-2 pl-3 pr-10 text-base focus:border-blue-500 focus:outline-none focus:ring-blue-500 sm:text-sm border shadow-sm">
+                            <option value="all">全て表示</option>
+                            <option value="open">Openのみ</option>
+                            <option value="closed">Closedのみ</option>
+                        </select>
+                    </div>
+                </div>
+                
                 @if(isset($pullRequests) && count($pullRequests) > 0)
                     <div class="grid gap-4">
                         @foreach($pullRequests as $pr)
-                            <div class="bg-white border border-slate-200 p-4 rounded-lg flex flex-col sm:flex-row justify-between items-center hover:shadow-md transition-shadow">
+                            <div class="pr-card bg-white border border-slate-200 p-4 rounded-lg flex flex-col sm:flex-row justify-between items-center hover:shadow-md transition-shadow" 
+                            data-state="{{ $pr['state'] }}"
+                            >
                                 <div class="mb-4 sm:mb-0 w-full sm:w-auto">
                                     <div class="flex items-center gap-2">
                                         <span class="text-slate-500 font-mono text-xs">#{{ $pr['number'] }}</span>
-                                        <span class="bg-green-100 text-green-800 text-[10px] font-bold px-2 py-0.5 rounded uppercase tracking-wide">Open</span>
+                                        @if ($pr['state'] === 'open')
+                                            <span class="bg-green-100 text-green-800 text-[10px] font-bold px-2 py-0.5 rounded uppercase tracking-wide">
+                                                Open
+                                            </span>
+                                        @else
+                                            <span class="bg-red-100 text-red-800 text-[10px] font-bold px-2 py-0.5 rounded uppercase tracking-wide">
+                                                Closed
+                                            </span>
+                                        @endif
                                     </div>
                                     <div class="font-bold text-base mt-1 text-slate-800 line-clamp-1">{{ $pr['title'] }}</div>
                                     <div class="text-slate-500 text-xs mt-1">
@@ -259,6 +279,26 @@
                 menu.classList.add('hidden');
             }
         });
+        function filterPullRequests() {
+            // 選択された値を取得 ('all', 'open', 'closed')
+            const filterValue = document.getElementById('pr-filter').value;
+            // すべてのPRカードを取得
+            const cards = document.querySelectorAll('.pr-card');
+
+            cards.forEach(card => {
+                // カードのステータスを取得
+                const state = card.getAttribute('data-state');
+
+                // 'all'か、もしくはステータスが一致する場合に表示
+                if (filterValue === 'all' || state === filterValue) {
+                    card.classList.remove('hidden');
+                    card.classList.add('flex'); // Flexレイアウトを維持するため
+                } else {
+                    card.classList.add('hidden');
+                    card.classList.remove('flex');
+                }
+            });
+        }
     </script>
 </body>
 </html>
