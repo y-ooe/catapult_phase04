@@ -29,7 +29,7 @@
                             <a href="{{ route('repositories.dashboard') }}" class="block px-4 py-2 text-sm text-blue-700 hover:bg-slate-50 font-bold">リポジトリ一覧</a>
                             <a href="{{ route('profile.show') }}" class="block px-4 py-2 text-sm text-slate-700 ">プロフィール情報</a>
                             <div class="border-t border-slate-200 my-1"></div>
-                            <button type="button" onclick="openLogoutModal()" class="block w-full text-left px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 hover:text-slate-900">
+                            <button type="button" onclick="openLogoutModal()" class="block w-full text-left px-4 py-2 text-sm text-blue-700 hover:bg-slate-50 font-bold">
                                 ログアウト
                             </button>
                         </div>
@@ -206,7 +206,7 @@
 
                     <form action="/logout" method="POST">
                         @csrf
-                        <button type="submit" class="bg-slate-800 hover:bg-slate-900 text-white font-bold py-2 px-6 rounded-lg text-center leading-tight shadow-sm transition-colors">
+                        <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-6 rounded-lg text-center leading-tight shadow-sm transition-colors">
                             はい
                         </button>
                     </form>
