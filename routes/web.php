@@ -68,4 +68,9 @@ Route::middleware('auth')->group(function () {
 
     // 3. 作成された方法書の表示
     Route::get('/methodologies/{id}', [MethodologyController::class, 'show'])->name('methodologies.show');
+
+    // プロフィール情報更新処理
+    Route::post('/profile/password', [ProfileController::class, 'updatePassword'])
+    ->name('profile.password.update');
+
 });
