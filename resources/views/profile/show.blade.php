@@ -39,10 +39,15 @@
                             <a href="{{ route('profile.show') }}"
                                 class="block px-4 py-2 text-sm text-slate-700 ">プロフィール情報</a>
                             <div class="border-t border-slate-200 my-1"></div>
-                            <button type="button" onclick="openLogoutModal()"
+                            <button type="button" onclick="document.getElementById('logout-form').submit();"
                                 class="block w-full text-left px-4 py-2 text-sm text-blue-700 hover:bg-slate-50 font-bold">
                                 ログアウト
                             </button>
+
+                            <form id="logout-form" action="{{ route('logout') }}" method="POST" class="hidden">
+                                @csrf
+                            </form>
+
                         </div>
                     </div>
                 </div>
@@ -317,7 +322,7 @@
 
             // Close user menu
             if (!button.contains(event.target) && !menu.contains(event.target) && !menu.classList.contains(
-                'hidden')) {
+                    'hidden')) {
                 menu.classList.add('hidden');
             }
 

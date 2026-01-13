@@ -73,4 +73,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/profile/password', [ProfileController::class, 'updatePassword'])
     ->name('profile.password.update');
 
+    // ログアウト処理
+    Route::post('/logout', [ProfileController::class, 'logout'])->name('logout');
+
 });
