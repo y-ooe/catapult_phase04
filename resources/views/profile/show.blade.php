@@ -322,7 +322,7 @@
 
             // Close user menu
             if (!button.contains(event.target) && !menu.contains(event.target) && !menu.classList.contains(
-                    'hidden')) {
+                'hidden')) {
                 menu.classList.add('hidden');
             }
 
