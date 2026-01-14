@@ -32,7 +32,7 @@ class GithubAPIService
         $path = parse_url($repoUrl, PHP_URL_PATH);
         $repoPath = trim($path, '/');
 
-        $url = "https://api.github.com/repos/{$repoPath}/pulls?state=open";
+        $url = "https://api.github.com/repos/{$repoPath}/pulls?state=all";
 
         // ▼▼▼ ここが修正ポイント ▼▼▼
         // トークンがある時だけヘッダーを作る（空の場合は認証なしでアクセスする）
@@ -49,6 +49,30 @@ class GithubAPIService
 
         if ($response->failed()) {
             return [];
+        }
+
+        return $response->json();
+    }
+
+    public function fetchPullRequestDetails(string $repoUrl, int $prNumber, string $token): array
+    {
+        $path = parse_url($repoUrl, PHP_URL_PATH);
+        $repoPath = trim($path, '/');
+
+        $url = "https://api.github.com/repos/{$repoPath}/pulls/{$prNumber}";
+
+        $headers = [
+            'Accept' => 'application/vnd.github.v3+json',
+        ];
+
+        if (!empty($token)) {
+            $headers['Authorization'] = 'token ' . $token;
+        }
+
+        $response = Http::withHeaders($headers)->get($url);
+
+        if ($response->failed()) {
+            throw new Exception("GitHubからのPR情報取得に失敗しました: " . $response->status());
         }
 
         return $response->json();
