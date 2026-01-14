@@ -71,4 +71,11 @@ Route::middleware('auth')->group(function () {
 
     // 作成済み報告書一覧
     Route::get('/reports', [MethodologyController::class, 'reportsIndex'])->name('reports.index');
+    // プロフィール情報更新処理
+    Route::post('/profile/password', [ProfileController::class, 'updatePassword'])
+    ->name('profile.password.update');
+
+    // ログアウト処理
+    Route::post('/logout', [ProfileController::class, 'logout'])->name('logout');
+
 });
