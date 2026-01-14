@@ -68,4 +68,7 @@ Route::middleware('auth')->group(function () {
 
     // 3. 作成された方法書の表示
     Route::get('/methodologies/{id}', [MethodologyController::class, 'show'])->name('methodologies.show');
+
+    // 作成済み報告書一覧
+    Route::get('/reports', [MethodologyController::class, 'reportsIndex'])->name('reports.index');
 });
