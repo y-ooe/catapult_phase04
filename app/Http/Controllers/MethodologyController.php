@@ -23,7 +23,7 @@ class MethodologyController extends Controller
     }
 
     /**
-     * 【追加】PR選択画面（方法書作成の準備）
+     * PR選択画面（方法書作成の準備）
      */
     public function create($repository_id)
     {
@@ -118,8 +118,29 @@ class MethodologyController extends Controller
     public function show($id)
     {
         $methodology = Methodology::findOrFail($id);
-        if ($methodology->repository->user_id !== Auth::id()) abort(403);
-        return view('methodologies.show', compact('methodology'));
+        
+        // ▼▼▼ 修正箇所: ここで $user を定義します ▼▼▼
+        $user = Auth::user();
+
+        // 所有者チェック
+        if ($methodology->repository->user_id !== $user->id) abort(403);
+        
+        // 画面表示のたびにGitHub APIから最新情報を取得
+        $prInfo = null;
+        if ($user->github_token) {
+            try {
+                $prInfo = $this->githubService->fetchPullRequestDetails(
+                    $methodology->repository->url,
+                    $methodology->pr_number,
+                    $user->github_token
+                );
+            } catch (\Exception $e) {
+                // 取得失敗時（PR削除済みなど）はエラーにせず、情報なしとして表示する
+                // 必要ならログ出力: \Log::error($e->getMessage());
+            }
+        }
+
+        return view('methodologies.show', compact('methodology', 'prInfo'));
     }
 
     /**

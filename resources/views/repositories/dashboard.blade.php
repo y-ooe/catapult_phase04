@@ -27,6 +27,11 @@
                         <div id="userMenu" class="hidden absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg border border-slate-200 py-1 z-10">
                             <a href="{{ route('repositories.dashboard') }}" class="block px-4 py-2 text-sm text-slate-700 ">リポジトリ一覧</a>
                             <a href="{{ route('profile.show') }}" class="block px-4 py-2 text-sm text-blue-700 hover:bg-slate-50 font-bold">プロフィール情報</a>
+                            <div class="border-t border-slate-200 my-1"></div>
+                            {{-- ▼ 修正箇所: フォーム削除＆クリックイベント追加 ▼ --}}
+                            <button type="button" onclick="openLogoutModal()" class="block w-full text-left px-4 py-2 text-sm text-blue-700 hover:bg-slate-50 font-bold">
+                                ログアウト
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -239,6 +244,34 @@
             </form>
         </div>
     </div>
+    
+    {{-- ログアウト確認モーダル --}}
+    <div id="logout-modal" class="hidden fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50 flex items-center justify-center">
+        <div class="relative p-8 border w-96 shadow-xl rounded-lg bg-white">
+            <div class="text-center">
+                <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-slate-100 mb-4">
+                    <svg class="h-6 w-6 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path>
+                    </svg>
+                </div>
+                
+                <h3 class="text-lg leading-6 font-bold text-gray-900">ログアウトしますか？</h3>
+                
+                <div class="flex gap-4 mt-6 justify-center">
+                    <button onclick="closeLogoutModal()" class="bg-gray-100 hover:bg-gray-200 text-gray-800 font-bold py-2 px-6 rounded-lg text-center leading-tight shadow-sm transition-colors border border-gray-300">
+                        いいえ
+                    </button>
+
+                    <form action="/logout" method="POST">
+                        @csrf
+                        <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-6 rounded-lg text-center leading-tight shadow-sm transition-colors">
+                            はい
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
 
     {{-- 削除確認モーダル --}}
     <div id="delete-modal" class="hidden fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50 flex items-center justify-center">
@@ -372,6 +405,15 @@
             document.getElementById('delete-modal').classList.add('hidden');
         }
 
+        function openLogoutModal() {
+            document.getElementById('logout-modal').classList.remove('hidden');
+            document.getElementById('userMenu').classList.add('hidden'); // メニューを閉じる
+        }
+
+        function closeLogoutModal() {
+            document.getElementById('logout-modal').classList.add('hidden');
+        }
+        
         document.addEventListener('click', function(event) {
             const menu = document.getElementById('userMenu');
             const button = document.getElementById('userMenuButton');
