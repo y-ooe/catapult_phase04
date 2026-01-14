@@ -47,7 +47,7 @@ class LoginController extends Controller
 
     public function showResetForm($token)
     {
-        return view('password.reset', ['token' => $token]);
+        return view('password.reset', ['token' => $token, 'email' => request()->email]);
     }
 
     public function reset(Request $request)

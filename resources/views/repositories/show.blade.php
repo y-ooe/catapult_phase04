@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>リポジトリ詳細 - Debug Manual Generator</title>
+    <title> {{ $repository->name ?? 'No Name Provided' }} - Debug Manual Generator</title>
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-slate-50 min-h-screen">
@@ -26,6 +26,10 @@
                         <div id="userMenu" class="hidden absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg border border-slate-200 py-1 z-10">
                             <a href="{{ route('repositories.dashboard') }}" class="block px-4 py-2 text-sm text-blue-700 hover:bg-slate-50 font-bold">リポジトリ一覧</a>
                             <a href="{{ route('profile.show') }}" class="block px-4 py-2 text-sm text-blue-700 hover:bg-slate-50 font-bold">プロフィール情報</a>
+                            <div class="border-t border-slate-200 my-1"></div>
+                            <button type="button" onclick="openLogoutModal()" class="block w-full text-left px-4 py-2 text-sm text-blue-700 hover:bg-slate-50 font-bold">
+                                ログアウト
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -111,23 +115,48 @@
             </div>
                     
             <div class="pt-8 border-t border-slate-200 bg-slate-50 px-6 pb-8">
-                <h3 class="text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
-                    <svg class="w-5 h-5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path></svg>
-                    方法書を作成するPRを選択
-                </h3>
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                        <svg class="w-5 h-5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path></svg>
+                        方法書を作成するPRを選択
+                    </h3>
 
+                    <div class="relative">
+                        <select id="pr-filter" onchange="filterPullRequests()" class="block w-full rounded-md border-slate-300 py-2 pl-3 pr-10 text-base focus:border-blue-500 focus:outline-none focus:ring-blue-500 sm:text-sm border shadow-sm">
+                            <option value="all">全て表示</option>
+                            <option value="open">Openのみ</option>
+                            <option value="closed">Closedのみ</option>
+                        </select>
+                    </div>
+                </div>
+                
                 @if(isset($pullRequests) && count($pullRequests) > 0)
                     <div class="grid gap-4">
                         @foreach($pullRequests as $pr)
-                            <div class="bg-white border border-slate-200 p-4 rounded-lg flex flex-col sm:flex-row justify-between items-center hover:shadow-md transition-shadow">
+                            <div class="pr-card bg-white border border-slate-200 p-4 rounded-lg flex flex-col sm:flex-row justify-between items-center hover:shadow-md transition-shadow" 
+                            data-state="{{ $pr['state'] }}"
+                            >
                                 <div class="mb-4 sm:mb-0 w-full sm:w-auto">
                                     <div class="flex items-center gap-2">
                                         <span class="text-slate-500 font-mono text-xs">#{{ $pr['number'] }}</span>
-                                        <span class="bg-green-100 text-green-800 text-[10px] font-bold px-2 py-0.5 rounded uppercase tracking-wide">Open</span>
+                                        @if ($pr['state'] === 'open')
+                                            <span class="bg-green-100 text-green-800 text-[10px] font-bold px-2 py-0.5 rounded uppercase tracking-wide">
+                                                Open
+                                            </span>
+                                        @else
+                                            <span class="bg-red-100 text-red-800 text-[10px] font-bold px-2 py-0.5 rounded uppercase tracking-wide">
+                                                Closed
+                                            </span>
+                                        @endif
                                     </div>
                                     <div class="font-bold text-base mt-1 text-slate-800 line-clamp-1">{{ $pr['title'] }}</div>
                                     <div class="text-slate-500 text-xs mt-1">
                                         作成者: <span class="font-medium text-slate-700">{{ $pr['user']['login'] }}</span>
+                                    </div>
+                                    <div class="text-slate-500 text-xs mt-1 flex items-center gap-1 font-mono">
+                                        <span class="bg-slate-100 px-1.5 py-0.5 rounded text-slate-600">{{ $pr['base']['ref'] }}</span>
+                                        <svg class="w-3 h-3 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+                                        <span class="bg-slate-100 px-1.5 py-0.5 rounded text-slate-600">{{ $pr['head']['ref'] }}</span>
                                     </div>
                                 </div>
                                 
@@ -182,6 +211,34 @@
                     <button onclick="closeDeleteModal()" class="bg-gray-100 hover:bg-gray-200 text-gray-800 font-bold py-2 px-6 rounded-lg text-center leading-tight shadow-sm transition-colors border border-gray-300">
                         いいえ<br><span class="text-xs font-normal opacity-80">消しません</span>
                     </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {{-- ログアウト確認モーダル --}}
+    <div id="logout-modal" class="hidden fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50 flex items-center justify-center">
+        <div class="relative p-8 border w-96 shadow-xl rounded-lg bg-white">
+            <div class="text-center">
+                <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-slate-100 mb-4">
+                    <svg class="h-6 w-6 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path>
+                    </svg>
+                </div>
+                
+                <h3 class="text-lg leading-6 font-bold text-gray-900">ログアウトしますか？</h3>
+                
+                <div class="flex gap-4 mt-6 justify-center">
+                    <button onclick="closeLogoutModal()" class="bg-gray-100 hover:bg-gray-200 text-gray-800 font-bold py-2 px-6 rounded-lg text-center leading-tight shadow-sm transition-colors border border-gray-300">
+                        いいえ
+                    </button>
+
+                    <form action="/logout" method="POST">
+                        @csrf
+                        <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-6 rounded-lg text-center leading-tight shadow-sm transition-colors">
+                            はい
+                        </button>
+                    </form>
                 </div>
             </div>
         </div>
@@ -251,6 +308,15 @@
             }
         }
 
+        function openLogoutModal() {
+            document.getElementById('logout-modal').classList.remove('hidden');
+            document.getElementById('userMenu').classList.add('hidden');
+        }
+
+        function closeLogoutModal() {
+            document.getElementById('logout-modal').classList.add('hidden');
+        }
+
         document.addEventListener('click', function(event) {
             const menu = document.getElementById('userMenu');
             const button = document.getElementById('userMenuButton');
@@ -259,6 +325,26 @@
                 menu.classList.add('hidden');
             }
         });
+        function filterPullRequests() {
+            // 選択された値を取得 ('all', 'open', 'closed')
+            const filterValue = document.getElementById('pr-filter').value;
+            // すべてのPRカードを取得
+            const cards = document.querySelectorAll('.pr-card');
+
+            cards.forEach(card => {
+                // カードのステータスを取得
+                const state = card.getAttribute('data-state');
+
+                // 'all'か、もしくはステータスが一致する場合に表示
+                if (filterValue === 'all' || state === filterValue) {
+                    card.classList.remove('hidden');
+                    card.classList.add('flex'); // Flexレイアウトを維持するため
+                } else {
+                    card.classList.add('hidden');
+                    card.classList.remove('flex');
+                }
+            });
+        }
     </script>
 </body>
 </html>
