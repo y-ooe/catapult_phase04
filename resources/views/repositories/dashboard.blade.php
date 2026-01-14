@@ -73,6 +73,12 @@
                     </svg>
                     リポジトリ新規登録
                 </button>
+                <a href="{{ route('reports.index') }}" class="bg-slate-900 text-white px-4 py-2 rounded-md hover:bg-slate-800 transition-colors font-medium flex items-center gap-2 shadow-sm whitespace-nowrap">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V7M3 7l9 6 9-6" />
+                    </svg>
+                    報告書一覧
+                </a>
             </div>
         </div>
 
