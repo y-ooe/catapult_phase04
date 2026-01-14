@@ -3,8 +3,9 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use App\Models\Methodology; // 方法書モデル
-use App\Models\Repository;  // リポジトリモデル
+use App\Models\Methodology;
+use App\Models\Repository;
+use App\Models\Report;
 use App\Services\GithubAPIService;
 use App\Services\AI\AIEngine;
 use Illuminate\Support\Facades\Auth;
@@ -92,7 +93,17 @@ class MethodologyController extends Controller
             $methodology->generated_text = $generatedText;
             $methodology->save();
 
-            // 5. 画面に表示（完了画面へ）
+            // 5. 生成結果を保存（報告書としてDBにも保存）
+            $methodology->generated_text = $generatedText;
+            $methodology->save();
+
+            Report::create([
+                'user_id' => $user->id,
+                'methodology_id' => $methodology->id,
+                'content' => $generatedText,
+            ]);
+
+            // 6. 画面に表示（完了画面へ）
             return redirect()->route('methodologies.show', $methodology->id)
                              ->with('success', '方法書を作成しました！');
 
@@ -130,5 +141,18 @@ class MethodologyController extends Controller
         }
 
         return view('methodologies.show', compact('methodology', 'prInfo'));
+    }
+
+    /**
+     * 作成済み報告書一覧（ログインユーザー）
+     */
+    public function reportsIndex()
+    {
+        $user = Auth::user();
+        $reports = Report::where('user_id', $user->id)
+            ->with('methodology')
+            ->orderBy('created_at', 'desc')
+            ->paginate(20);
+        return view('reports.index', compact('reports'));
     }
 }
