@@ -37,7 +37,7 @@
         </div>
     </header>
 
-    <main class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <main class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         
         <div class="mb-6">
             <a href="{{ route('repositories.dashboard') }}" class="text-sm text-slate-500 hover:text-slate-700 flex items-center gap-1">
