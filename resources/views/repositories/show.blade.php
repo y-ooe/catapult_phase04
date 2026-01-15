@@ -133,43 +133,98 @@
                 @if(isset($pullRequests) && count($pullRequests) > 0)
                     <div class="grid gap-4">
                         @foreach($pullRequests as $pr)
-                            <div class="pr-card bg-white border border-slate-200 p-4 rounded-lg flex flex-col sm:flex-row justify-between items-center hover:shadow-md transition-shadow" 
+                            <div class="pr-card bg-white border border-slate-200 p-4 rounded-lg hover:shadow-md transition-shadow" 
                             data-state="{{ $pr['state'] }}"
                             >
-                                <div class="mb-4 sm:mb-0 w-full sm:w-auto">
-                                    <div class="flex items-center gap-2">
-                                        <span class="text-slate-500 font-mono text-xs">#{{ $pr['number'] }}</span>
-                                        @if ($pr['state'] === 'open')
-                                            <span class="bg-green-100 text-green-800 text-[10px] font-bold px-2 py-0.5 rounded uppercase tracking-wide">
-                                                Open
-                                            </span>
-                                        @else
-                                            <span class="bg-red-100 text-red-800 text-[10px] font-bold px-2 py-0.5 rounded uppercase tracking-wide">
-                                                Closed
-                                            </span>
-                                        @endif
+                                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-4 border-b border-slate-100">
+                                    <div class="flex-1 w-full sm:w-auto">
+                                        <div class="flex items-center gap-2">
+                                            <span class="text-slate-500 font-mono text-xs">#{{ $pr['number'] }}</span>
+                                            @if ($pr['state'] === 'open')
+                                                <span class="bg-green-100 text-green-800 text-[10px] font-bold px-2 py-0.5 rounded uppercase tracking-wide">
+                                                    Open
+                                                </span>
+                                            @else
+                                                <span class="bg-red-100 text-red-800 text-[10px] font-bold px-2 py-0.5 rounded uppercase tracking-wide">
+                                                    Closed
+                                                </span>
+                                            @endif
+                                        </div>
+                                        <div class="font-bold text-base mt-1 text-slate-800 line-clamp-1">{{ $pr['title'] }}</div>
+                                        <div class="text-slate-500 text-xs mt-1">
+                                            作成者: <span class="font-medium text-slate-700">{{ $pr['user']['login'] }}</span>
+                                        </div>
+                                        <div class="text-slate-500 text-xs mt-1 flex items-center gap-1 font-mono">
+                                            <span class="bg-slate-100 px-1.5 py-0.5 rounded text-slate-600">{{ $pr['base']['ref'] }}</span>
+                                            <svg class="w-3 h-3 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+                                            <span class="bg-slate-100 px-1.5 py-0.5 rounded text-slate-600">{{ $pr['head']['ref'] }}</span>
+                                        </div>
                                     </div>
-                                    <div class="font-bold text-base mt-1 text-slate-800 line-clamp-1">{{ $pr['title'] }}</div>
-                                    <div class="text-slate-500 text-xs mt-1">
-                                        作成者: <span class="font-medium text-slate-700">{{ $pr['user']['login'] }}</span>
-                                    </div>
-                                    <div class="text-slate-500 text-xs mt-1 flex items-center gap-1 font-mono">
-                                        <span class="bg-slate-100 px-1.5 py-0.5 rounded text-slate-600">{{ $pr['base']['ref'] }}</span>
-                                        <svg class="w-3 h-3 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
-                                        <span class="bg-slate-100 px-1.5 py-0.5 rounded text-slate-600">{{ $pr['head']['ref'] }}</span>
+                                    
+                                    <!-- 作成ボタン -->
+                                    <div class="w-full sm:w-auto">
+                                        <form action="{{ route('methodologies.store') }}" method="POST" class="methodology-form" data-pr-number="{{ $pr['number'] }}">
+                                            @csrf
+                                            <input type="hidden" name="repository_id" value="{{ $repository->id }}">
+                                            <input type="hidden" name="pr_number" value="{{ $pr['number'] }}">
+                                            
+                                            <button type="submit" class="create-btn w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-5 rounded shadow-sm transition duration-150 ease-in-out text-sm flex items-center justify-center gap-2">
+                                                <span>作成</span>
+                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                                            </button>
+                                        </form>
                                     </div>
                                 </div>
-                                
-                                <form action="{{ route('methodologies.store') }}" method="POST" class="w-full sm:w-auto mt-3 sm:mt-0">
-                                    @csrf
-                                    <input type="hidden" name="repository_id" value="{{ $repository->id }}">
-                                    <input type="hidden" name="pr_number" value="{{ $pr['number'] }}">
-                                    
-                                    <button type="submit" class="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-5 rounded shadow-sm transition duration-150 ease-in-out text-sm flex items-center justify-center gap-2">
-                                        <span>作成</span>
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
-                                    </button>
-                                </form>
+
+                                <!-- ステータス表示エリア -->
+                                <div class="methodology-status-area mt-4 hidden" data-pr-number="{{ $pr['number'] }}">
+                                    <div class="flex items-center gap-3 p-3 bg-blue-50 rounded-lg border border-blue-200">
+                                        <div class="flex-shrink-0">
+                                            <svg class="methodology-spinner animate-spin h-5 w-5 text-blue-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                            </svg>
+                                        </div>
+                                        <div class="flex-1">
+                                            <p class="text-sm font-medium text-blue-900 methodology-status-text">方法書を生成中です...</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- 完了ステータス表示 -->
+                                <div class="methodology-complete-area mt-4 hidden" data-pr-number="{{ $pr['number'] }}">
+                                    <div class="flex items-center gap-3 p-3 bg-green-50 rounded-lg border border-green-200 mb-4">
+                                        <div class="flex-shrink-0">
+                                            <svg class="h-5 w-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                            </svg>
+                                        </div>
+                                        <p class="text-sm font-medium text-green-900">方法書が完成しました！</p>
+                                    </div>
+                                    <div class="bg-slate-50 p-4 rounded-lg border border-slate-200 max-h-60 overflow-y-auto">
+                                        <div class="methodology-content text-sm text-slate-700 prose prose-sm max-w-none">
+                                            <!-- 生成された方法書がここに表示される -->
+                                        </div>
+                                    </div>
+                                    <a href="#" class="methodology-report-link mt-3 inline-block text-sm text-blue-600 hover:text-blue-800 underline decoration-1 underline-offset-2">
+                                        詳細を見る →
+                                    </a>
+                                </div>
+
+                                <!-- エラー表示 -->
+                                <div class="methodology-error-area mt-4 hidden" data-pr-number="{{ $pr['number'] }}">
+                                    <div class="flex items-start gap-3 p-3 bg-red-50 rounded-lg border border-red-200">
+                                        <div class="flex-shrink-0">
+                                            <svg class="h-5 w-5 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                                            </svg>
+                                        </div>
+                                        <div class="flex-1">
+                                            <p class="text-sm font-medium text-red-900">エラーが発生しました</p>
+                                            <p class="methodology-error-message text-xs text-red-700 mt-1"></p>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                         @endforeach
                     </div>
@@ -325,6 +380,7 @@
                 menu.classList.add('hidden');
             }
         });
+
         function filterPullRequests() {
             // 選択された値を取得 ('all', 'open', 'closed')
             const filterValue = document.getElementById('pr-filter').value;
@@ -344,6 +400,119 @@
                     card.classList.remove('flex');
                 }
             });
+        }
+
+        // ===== SQS非同期ジョブ関連 =====
+        // フォーム送信を処理
+        document.addEventListener('submit', function(e) {
+            const form = e.target;
+            if (!form.classList.contains('methodology-form')) return;
+
+            e.preventDefault();
+
+            const prNumber = form.dataset.prNumber;
+            const btn = form.querySelector('.create-btn');
+            const statusArea = document.querySelector(`.methodology-status-area[data-pr-number="${prNumber}"]`);
+            const completeArea = document.querySelector(`.methodology-complete-area[data-pr-number="${prNumber}"]`);
+            const errorArea = document.querySelector(`.methodology-error-area[data-pr-number="${prNumber}"]`);
+
+            // ボタンを無効化
+            btn.disabled = true;
+            btn.classList.add('opacity-50', 'cursor-not-allowed');
+
+            // ステータスエリアを表示
+            statusArea.classList.remove('hidden');
+            completeArea.classList.add('hidden');
+            errorArea.classList.add('hidden');
+
+            // フォーム送信
+            const formData = new FormData(form);
+            fetch(form.action, {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                // methodologyのIDを取得
+                if (data.methodology_id) {
+                    // ステータスをポーリング開始
+                    pollMethodologyStatus(data.methodology_id, prNumber, btn);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                btn.disabled = false;
+                btn.classList.remove('opacity-50', 'cursor-not-allowed');
+                statusArea.classList.add('hidden');
+                errorArea.classList.remove('hidden');
+                errorArea.querySelector('.methodology-error-message').textContent = 'リクエスト送信に失敗しました';
+            });
+        });
+
+        // ステータスをポーリング
+        function pollMethodologyStatus(methodologyId, prNumber, btn) {
+            const statusArea = document.querySelector(`.methodology-status-area[data-pr-number="${prNumber}"]`);
+            const completeArea = document.querySelector(`.methodology-complete-area[data-pr-number="${prNumber}"]`);
+            const errorArea = document.querySelector(`.methodology-error-area[data-pr-number="${prNumber}"]`);
+            const statusText = statusArea.querySelector('.methodology-status-text');
+
+            const poll = setInterval(() => {
+                fetch(`/api/methodologies/${methodologyId}`)
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.status === 'processing') {
+                            statusText.textContent = '方法書を生成中です...';
+                        } else if (data.status === 'completed') {
+                            clearInterval(poll);
+
+                            // UI更新
+                            statusArea.classList.add('hidden');
+                            completeArea.classList.remove('hidden');
+                            errorArea.classList.add('hidden');
+
+                            // 方法書内容を表示
+                            const contentDiv = completeArea.querySelector('.methodology-content');
+                            if (data.generated_text) {
+                                contentDiv.innerHTML = data.generated_text;
+                            }
+
+                            // 詳細リンクを設定
+                            const reportLink = completeArea.querySelector('.methodology-report-link');
+                            reportLink.href = `/methodologies/${methodologyId}`;
+
+                            // ボタン復元
+                            btn.disabled = false;
+                            btn.classList.remove('opacity-50', 'cursor-not-allowed');
+                        } else if (data.status === 'failed') {
+                            clearInterval(poll);
+
+                            // エラー表示
+                            statusArea.classList.add('hidden');
+                            completeArea.classList.add('hidden');
+                            errorArea.classList.remove('hidden');
+
+                            const errorMsg = errorArea.querySelector('.methodology-error-message');
+                            errorMsg.textContent = data.error_message || '方法書の生成に失敗しました';
+
+                            // ボタン復元
+                            btn.disabled = false;
+                            btn.classList.remove('opacity-50', 'cursor-not-allowed');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Poll error:', error);
+                    });
+            }, 2000); // 2秒ごとにポーリング
+
+            // タイムアウト設定（15分）
+            setTimeout(() => {
+                clearInterval(poll);
+                btn.disabled = false;
+                btn.classList.remove('opacity-50', 'cursor-not-allowed');
+            }, 15 * 60 * 1000);
         }
     </script>
 </body>

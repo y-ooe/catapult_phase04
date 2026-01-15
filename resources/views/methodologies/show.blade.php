@@ -63,7 +63,7 @@
                             PR#{{ $methodology->pr_number }} {{ $prInfo['title'] }} の方法書
                         </h2>
                         
-                        {{-- ▼▼▼ 修正: ステータスバッジをここに移動し、ブランチ情報の左に配置 ▼▼▼ --}}
+
                         <div class="flex items-center gap-3 mt-1">
                             @if ($prInfo['state'] === 'open')
                                 <span class="bg-green-100 text-green-800 text-[10px] font-bold px-2 py-0.5 rounded uppercase tracking-wide">
@@ -84,7 +84,6 @@
                                 <span class="bg-slate-100 px-1.5 py-0.5 rounded text-slate-600">{{ $prInfo['head']['ref'] }}</span>
                             </div>
                         </div>
-                        {{-- ▲▲▲ ここまで ▲▲▲ --}}
 
                     @else
                         {{-- 取得失敗時 --}}

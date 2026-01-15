@@ -70,16 +70,16 @@
                             <tr class="border-t">
                                 <td class="py-3 align-top">{{ $report->created_at->format('Y-m-d H:i') }}</td>
                                 <td class="py-3 align-top">
-                                    @if($report->methodology && $report->methodology->repository)
-                                        {{ $report->methodology->repository->name ?? 'リポジトリ' }}
-                                        (PR#{{ $report->methodology->pr_number }})
+                                    @if($report->id)
+                                        {{ $report->pr_title }}
+                                        (PR#{{ $report->pr_number }})
                                     @else
                                         -
                                     @endif
                                 </td>
                                 <td class="py-3 align-top">{{ \Illuminate\Support\Str::limit($report->content, 120) }}</td>
                                 <td class="py-3 align-top">
-                                    <a href="{{ route('methodologies.show', $report->methodology_id) }}" class="inline-block bg-slate-900 text-white px-3 py-1.5 rounded-md hover:bg-slate-800 text-sm">詳細</a>
+                                    <a href="{{ route('methodologies.show', $report->id) }}" class="inline-block bg-slate-900 text-white px-3 py-1.5 rounded-md hover:bg-slate-800 text-sm">詳細</a>
                                 </td>
                             </tr>
                         @endforeach

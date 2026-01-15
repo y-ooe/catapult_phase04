@@ -34,8 +34,7 @@ class GithubAPIService
 
         $url = "https://api.github.com/repos/{$repoPath}/pulls?state=all";
 
-        // ▼▼▼ ここが修正ポイント ▼▼▼
-        // トークンがある時だけヘッダーを作る（空の場合は認証なしでアクセスする）
+
         $headers = [
             'Accept' => 'application/vnd.github.v3+json',
         ];
@@ -45,7 +44,6 @@ class GithubAPIService
         }
 
         $response = Http::withHeaders($headers)->get($url);
-        // ▲▲▲ ここまで ▲▲▲
 
         if ($response->failed()) {
             return [];

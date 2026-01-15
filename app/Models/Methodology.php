@@ -18,6 +18,14 @@ class Methodology extends Model
         'compare_branch', 
         'diff_data',
         'generated_text',
+        'status',
+        'error_message',
+    ];
+
+    // キャスト
+    protected $casts = [
+        'created_at' => 'datetime',
+        'updated_at' => 'datetime',
     ];
 
     // リポジトリとの関係（MethodologyはRepositoryに属する）

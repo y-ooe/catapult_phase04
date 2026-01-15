@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Jobs\GenerateManualJob;
 use Illuminate\Http\Request;
 use App\Models\Methodology;
 use App\Models\Repository;
@@ -16,10 +17,9 @@ class MethodologyController extends Controller
     protected $aiEngine;
 
     // サービスを注入
-    public function __construct(GithubAPIService $githubService, AIEngine $aiEngine)
+    public function __construct(GithubAPIService $githubService)
     {
         $this->githubService = $githubService;
-        $this->aiEngine = $aiEngine;
     }
 
     /**
@@ -48,7 +48,7 @@ class MethodologyController extends Controller
     }
 
     /**
-     * 方法書作成処理
+     * 方法書作成処理（SQS非同期実装）
      */
     public function store(Request $request)
     {
@@ -68,14 +68,25 @@ class MethodologyController extends Controller
         }
 
         try {
-            // 1. 方法書クラス（モデル）を新規作成
+            // 1. GitHubからPR詳細情報を取得
+            $prDetails = $this->githubService->fetchPullRequestDetails(
+                $repo->url,
+                $request->pr_number,
+                $user->github_token
+            );
+
+            // 2. 方法書クラス（モデル）を新規作成（ステータス: pending）
             $methodology = new Methodology();
             $methodology->repository_id = $repo->id;
             $methodology->created_at = now();
             $methodology->pr_number = $request->pr_number;
+            $methodology->pr_title = $prDetails['title'] ?? null;
+            $methodology->base_branch = $prDetails['base']['ref'] ?? null;
+            $methodology->compare_branch = $prDetails['head']['ref'] ?? null;
+            $methodology->status = 'pending'; // 初期ステータスを設定
             $methodology->save(); // 一旦保存してID確定
 
-            // 2. GitHubから差分データを取得
+            // 3. GitHubから差分データを取得
             $diffData = $this->githubService->fetchDiff(
                 $repo->url, 
                 $request->pr_number, 
@@ -86,28 +97,29 @@ class MethodologyController extends Controller
             $methodology->diff_data = $diffData;
             $methodology->save();
 
-            // 3. Geminiで方法書生成
-            $generatedText = $this->aiEngine->generateMethodology($diffData);
+            // 4. SQS非同期ジョブをディスパッチ（Geminiでの方法書生成処理）
+            GenerateManualJob::dispatch($methodology->id);
 
-            // 4. 生成結果を保存
-            $methodology->generated_text = $generatedText;
-            $methodology->save();
+            // AJAX リクエストの場合は JSON を返す
+            if ($request->expectsJson() || $request->header('X-Requested-With') === 'XMLHttpRequest') {
+                return response()->json([
+                    'success' => true,
+                    'methodology_id' => $methodology->id,
+                    'message' => '方法書を生成中です...',
+                ], 200);
+            }
 
-            // 5. 生成結果を保存（報告書としてDBにも保存）
-            $methodology->generated_text = $generatedText;
-            $methodology->save();
-
-            Report::create([
-                'user_id' => $user->id,
-                'methodology_id' => $methodology->id,
-                'content' => $generatedText,
-            ]);
-
-            // 6. 画面に表示（完了画面へ）
+            // 4. 画面に表示（処理中画面へ）
             return redirect()->route('methodologies.show', $methodology->id)
-                             ->with('success', '方法書を作成しました！');
+                             ->with('success', '方法書を生成中です。少しお待ちください...');
 
         } catch (\Exception $e) {
+            if ($request->expectsJson() || $request->header('X-Requested-With') === 'XMLHttpRequest') {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'エラーが発生しました: ' . $e->getMessage(),
+                ], 500);
+            }
             return back()->with('error', 'エラーが発生しました: ' . $e->getMessage());
         }
     }
@@ -149,10 +161,35 @@ class MethodologyController extends Controller
     public function reportsIndex()
     {
         $user = Auth::user();
-        $reports = Report::where('user_id', $user->id)
-            ->with('methodology')
+        $reports = Methodology::whereHas('repository', function ($query) use ($user) {
+            $query->where('user_id', $user->id);
+        })
             ->orderBy('created_at', 'desc')
             ->paginate(20);
         return view('reports.index', compact('reports'));
+    }
+
+    /**
+     * API: 方法書のステータスを確認
+     */
+    public function apiStatus($id)
+    {
+        $methodology = Methodology::findOrFail($id);
+
+        // 認可チェック
+        $user = Auth::user();
+        if ($methodology->repository->user_id !== $user->id) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Unauthorized',
+            ], 403);
+        }
+
+        return response()->json([
+            'id' => $methodology->id,
+            'status' => $methodology->status,
+            'generated_text' => $methodology->generated_text,
+            'error_message' => $methodology->error_message,
+        ]);
     }
 }

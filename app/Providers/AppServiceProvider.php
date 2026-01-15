@@ -4,7 +4,7 @@ namespace App\Providers;
 
 use Illuminate\Support\ServiceProvider;
 use App\Services\AI\AIEngine;
-use App\Services\AI\Gemini;
+use App\Services\AI\GeminiService;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -13,7 +13,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        $this->app->bind(AIEngine::class, Gemini::class);
+        $this->app->bind(AIEngine::class, GeminiService::class);
     }
 
     /**
