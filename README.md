@@ -1,34 +1,83 @@
-## 1.laravel導入
-Docker / Docker Compose をインストール
+README
+
+./vendor/bin/sail composer require aws/aws-sdk-php
 
 ---
 
-## 2.リポジトリのクローン
-git clone https://github.com/y-ooe/catapult_phase04.git
-cd "your pass name"
+# Debug Manual Generator
+
+プルリクエスト（PR）の差分からデバッグ手順書を自動生成するツールです。  
+プログラマが手動でデバッグ手順を作成する手間を削減し、第三者へのデバッグ依頼をスムーズにします。
 
 ---
 
-## 3..envの作成
-cp .env.example .env
+## 課題
+
+アプリ開発において、以下のような課題が存在します:
+
+-   デバッグ手順書の作成に時間がかかる
+-   プログラマ以外のメンバーにデバッグを依頼する際、説明コストが高い
+-   PR ごとに変更点が異なるため、毎回手順書を作り直す必要がある
+
+Debug Manual Generator は、これらの負担を大幅に軽減します。
 
 ---
 
-## 4../vendorの導入
-composer install --ignore-platform-reqs
+## 対象ユーザー
+
+-   アプリケーション開発者
+-   チーム内でデバッグ作業を他者に依頼する必要があるプログラマ
+-   QA エンジニアや外部テスターに作業を依頼する開発チーム
 
 ---
 
-## 5.マイグレートの実行
-./vendor/bin/sail artisan migrate
+## 機能
+
+### 1. PR の差分データからデバッグ手順書を自動生成
+
+-   GitHub リポジトリの PR を解析
+-   差分（diff）をもとに生成 AI がデバッグ手順を作成
+-   コードに詳しくない人でも理解できる手順書を生成
+
+### 2. 非同期処理によるスムーズな生成
+
+-   AWS SQS を利用して手順書生成を非同期化
+-   大規模 PR や複数 PR の同時処理にも対応
+
+### 3. GitHub アクセストークンを利用した安全なデータ取得
+
+-   GitHub API を用いて PR 情報を取得
+-   必要な差分データのみを安全に取得
 
 ---
 
-## 6.コンテナの立ち上げ
-./vendor/bin/sail up -d
+## 価値
+
+Debug Manual Generator を導入することで、以下のメリットが得られます:
+
+-   プログラマがデバッグ手順書を作成する必要がなくなる
+-   デバッグ作業を第三者にスムーズに依頼できる
+-   手順書の品質が一定になり、説明漏れや認識齟齬が減る
+-   開発者は本来の開発業務に集中できる
 
 ---
 
-## 7.動作確認
-Laravel http://localhost
-phpMyAdmin http://localhost:8080
+## アーキテクチャ概要
+
+```
+GitHub PR → 差分取得 → SQS キュー投入 → AI 生成処理 → デバッグ手順書生成
+```
+
+-   GitHub API：PR 情報・差分の取得
+-   AWS SQS：非同期キューイング
+-   AI モジュール：手順書生成
+-   出力：Markdown / PDF など（任意）
+
+---
+
+## 今後の改善予定
+
+-   生成手順書のテンプレートカスタマイズ
+-   Slack / Teams への通知連携
+
+---
