@@ -57,7 +57,7 @@ class GeminiService implements AIEngine
        {$diffData}
    EOT;
 
-        $response = Http::post($url, [
+        $response = Http::timeout(180)->post($url, [
             'contents' => [
                 [
                     'parts' => [
