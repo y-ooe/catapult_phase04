@@ -62,17 +62,6 @@ class Gemini implements AIEngine
       {$diffData}
       EOT;
 
-        // ▼▼▼ 修正: timeout(120) を追加して待機時間を2分に延長 ▼▼▼
-        $response = Http::timeout(120)->post($url, [
-            'contents' => [
-                [
-                    'parts' => [
-                        ['text' => $prompt]
-                    ]
-                ]
-            ]
-        ]);
-
        
 
         if ($response->failed()) {
