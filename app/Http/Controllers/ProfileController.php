@@ -6,7 +6,9 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 use Illuminate\Http\RedirectResponse; 
-use App\Services\GithubAPIService;    
+use App\Services\GithubAPIService;  
+use Illuminate\Support\Facades\Hash;
+
 
 class ProfileController extends Controller
 {
@@ -40,7 +42,7 @@ class ProfileController extends Controller
                 'github_username' => $githubUserName,
             ]);
 
-            return redirect()->route('profile.show')
+            return back()
                 ->with('success', 'GitHubアカウント(' . $githubUserName . ')を連携しました。');
         }
 
@@ -61,4 +63,28 @@ class ProfileController extends Controller
 
         return back()->with('success', 'GitHub連携を解除しました。');
     }
+
+    public function updatePassword(Request $request)
+    {
+        $request->validate([
+            'current_password' => ['required', 'current_password'],
+            'password' => ['required', 'confirmed', 'min:8'],
+        ]);
+
+        $request->user()->update([
+            'password' => Hash::make($request->password),
+        ]);
+
+        return back()->with('status', 'password-updated');
+    }
+    public function logout(Request $request)
+    {
+        Auth::logout();
+
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect('/login');
+    }
+
 }
